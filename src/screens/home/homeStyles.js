@@ -18,7 +18,7 @@ const styles = StyleSheet.create({
   },
   logo: {
     width: "50%",
-    width: Math.min(width * 0.85, 330),
+    width: Math.min(width * 0.70, 330),
     height: 90,
   },
   card: {
