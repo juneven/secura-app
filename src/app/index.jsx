@@ -1,19 +1,15 @@
+import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Dimensions, Image, Platform, StyleSheet, Text, View } from "react-native";
+import { Animated, Image, Platform, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import BottomTabBar from "../components/BottomTabBar";
-import HistoryScreen from "../screens/HistoryScreen.jsx";
-import HomeScreen from "../screens/HomeScreen.jsx";
 import Onboarding1Screen from "../screens/onboarding/Onboarding1Screen.jsx";
 import Onboarding2Screen from "../screens/onboarding/Onboarding2Screen.jsx";
 import Onboarding3Screen from "../screens/onboarding/Onboarding3Screen.jsx";
-import SettingsScreen from "../screens/settings/SettingsScreen.jsx";
-import UserDetailScreen from "../screens/settings/UserDetailScreen.jsx";
 
 export default function Index() {
+  const router = useRouter();
   const [appFlow, setAppFlow] = useState("intro");
-  const [currentView, setCurrentView] = useState("home");
 
   const progressAnim = useRef(new Animated.Value(0)).current;
 
@@ -50,53 +46,31 @@ export default function Index() {
     outputRange: [0, 180],
   });
 
-  if (appFlow !== "main") {
-    return (
-      <SafeAreaView style={styles.introOnboardingContainer}>
-        <StatusBar style="light" />
+  return (
+    <SafeAreaView style={styles.introOnboardingContainer}>
+      <StatusBar style="light" />
 
-        {appFlow === "intro" && (
-          <View style={styles.introContainer}>
-            <View style={styles.topSpacer} />
-            <View style={styles.introCenterSection}>
-              <Image source={require("../../assets/images/intro-logo.png")} style={styles.introLogo} resizeMode="contain" />
-              <Text style={styles.introSlogan}>Recognize, Check, Protect.</Text>
-              <View style={styles.progressBarTrack}>
-                <Animated.View style={[styles.progressBarFill, { width: progressWidth }]} />
-              </View>
-            </View>
-            <View style={styles.introBottomSection}>
-              <Text style={styles.introBrandName}>SECURA</Text>
+      {appFlow === "intro" && (
+        <View style={styles.introContainer}>
+          <View style={styles.topSpacer} />
+          <View style={styles.introCenterSection}>
+            <Image source={require("../../assets/images/intro-logo.png")} style={styles.introLogo} resizeMode="contain" />
+            <Text style={styles.introSlogan}>Recognize, Check, Protect.</Text>
+            <View style={styles.progressBarTrack}>
+              <Animated.View style={[styles.progressBarFill, { width: progressWidth }]} />
             </View>
           </View>
-        )}
+          <View style={styles.introBottomSection}>
+            <Text style={styles.introBrandName}>SECURA</Text>
+          </View>
+        </View>
+      )}
 
-        {appFlow === "onboarding-1" && <Onboarding1Screen onNext={() => setAppFlow("onboarding-2")} />}
+      {appFlow === "onboarding-1" && <Onboarding1Screen onNext={() => setAppFlow("onboarding-2")} />}
 
-        {appFlow === "onboarding-2" && <Onboarding2Screen onNext={() => setAppFlow("onboarding-3")} />}
+      {appFlow === "onboarding-2" && <Onboarding2Screen onNext={() => setAppFlow("onboarding-3")} />}
 
-        {appFlow === "onboarding-3" && (
-          <Onboarding3Screen
-            onFinish={() => {
-              setAppFlow("main");
-              setCurrentView("home");
-            }}
-          />
-        )}
-      </SafeAreaView>
-    );
-  }
-
-  return (
-    <SafeAreaView style={styles.mainContainer}>
-      <StatusBar style="dark" />
-
-      {currentView === "home" && <HomeScreen />}
-      {currentView === "history" && <HistoryScreen />}
-      {currentView === "settings" && <SettingsScreen onNavigateToUserDetail={() => setCurrentView("user-detail")} />}
-      {currentView === "user-detail" && <UserDetailScreen onBack={() => setCurrentView("settings")} />}
-
-      <BottomTabBar activeTab={currentView === "user-detail" ? "settings" : currentView} onTabChange={(tab) => setCurrentView(tab)} />
+      {appFlow === "onboarding-3" && <Onboarding3Screen onFinish={() => router.replace("/login")} />}
     </SafeAreaView>
   );
 }
@@ -161,9 +135,5 @@ const styles = StyleSheet.create({
       web: "'Montserrat Alternates', sans-serif",
       default: undefined,
     }),
-  },
-  mainContainer: {
-    flex: 1,
-    backgroundColor: "#EDF2FB",
   },
 });
