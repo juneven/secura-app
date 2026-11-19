@@ -9,7 +9,7 @@ export const Illustrations = {
 };
 
 export const Logo = {
-  source: require("../../assets/images/Welcome.png"),
+  source: require("../../assets/images/welcome-img.png"),
   canvas: 2048,
   box: {
     x: 192,

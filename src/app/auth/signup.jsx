@@ -68,7 +68,7 @@ export default function SignUpScreen() {
 
       // Registrasi berhasil, lanjut ke verifikasi OTP
       router.push({
-        pathname: "/otp-verification",
+        pathname: "/auth/otp-verification",
         params: {
           email: email.trim(),
           purpose: "signup",
@@ -94,7 +94,7 @@ export default function SignUpScreen() {
 
   // Navigasi ke Login
   const goToLogin = () => {
-    router.replace("/login");
+    router.replace("/auth/login");
   };
 
   return (

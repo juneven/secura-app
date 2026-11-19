@@ -43,7 +43,7 @@ export default function ForgotPasswordScreen() {
 
       // Server berhasil menerima permintaan reset password
       router.push({
-        pathname: "/otp-verification",
+        pathname: "/auth/otp-verification",
         params: {
           email: email.trim(),
           purpose: "reset",
@@ -62,7 +62,7 @@ export default function ForgotPasswordScreen() {
   };
 
   const goBackToLogin = () => {
-    router.replace("/login");
+    router.replace("/auth/login");
   };
 
   return (

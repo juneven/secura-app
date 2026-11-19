@@ -1,75 +1,137 @@
-import { Colors } from "@/constants/colors";
-import { StatusBar } from "expo-status-bar";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import ConnectivityNotice from "./ConnectivityNotice";
 
-// Kerangka dasar seluruh halaman autentikasi
-export default function AuthScreen({ children }) {
-  const insets = useSafeAreaInsets();
+import { useState } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+
+import FieldIcon from "./FieldIcon";
+import { Colors } from "@/constants/colors";
+
+export default function AuthInput({
+  leftIcon,
+  isPassword = false,
+  error,
+  keyboardType,
+  ...rest
+}) {
+  // Input State
+  const [hidden, setHidden] = useState(true);
+  const [focused, setFocused] = useState(false);
+
+  // Menentukan warna ikon berdasarkan kondisi input
+  const iconColor = error
+    ? Colors.error
+    : focused
+      ? Colors.primary
+      : Colors.textSecondary;
+
+  // Menampilkan atau menyembunyikan password
+  const togglePassword = () => {
+    setHidden((prev) => !prev);
+  };
 
   return (
-    <View style={styles.root}>
-      <StatusBar style="dark" />
+    <View style={styles.wrap}>
+      <View
+        style={[
+          styles.field,
+          focused && styles.focused,
+          error && styles.errorBorder,
+        ]}
+      >
+        {leftIcon && (
+          <FieldIcon
+            name={leftIcon}
+            color={iconColor}
+          />
+        )}
 
-      {/* Dekorasi background */}
-      <View style={styles.blobTop} />
+        <TextInput
+          {...rest}
+          style={styles.input}
+          placeholderTextColor={Colors.textSecondary}
+          secureTextEntry={isPassword && hidden}
+          keyboardType={keyboardType}
+          autoCapitalize="none"
+          autoCorrect={false}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+        />
 
-      {/* Menyesuaikan layout saat keyboard muncul */}
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            {
-              paddingTop: insets.top + 24,
-              paddingBottom: insets.bottom + 24,
-            },
-          ]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.inner}>
-            {children}
+        {isPassword && (
+          <Pressable
+            onPress={togglePassword}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={
+              hidden
+                ? "Tampilkan password"
+                : "Sembunyikan password"
+            }
+          >
+            <Text style={styles.toggle}>
+              {hidden ? "Show" : "Hide"}
+            </Text>
+          </Pressable>
+        )}
+      </View>
 
-            <ConnectivityNotice />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+      {error && (
+        <Text style={styles.error}>
+          {error}
+        </Text>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: Colors.background,
-  },
-
-  flex: {
-    flex: 1,
-  },
-
-  content: {
-    flexGrow: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 24,
-  },
-
-  inner: {
+  wrap: {
     width: "100%",
-    maxWidth: 420,
-    alignItems: "center",
+    marginBottom: 14,
   },
 
-  blobTop: {
-    position: "absolute",
-    top: -120,
-    alignSelf: "center",
-    width: 420,
-    height: 420,
-    borderRadius: 210,
-    backgroundColor: Colors.secondary,
-    opacity: 0.25,
+  field: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    minHeight: 52,
+    paddingHorizontal: 14,
+    backgroundColor: Colors.inputBackground,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+
+  focused: {
+    borderColor: Colors.primary,
+  },
+
+  errorBorder: {
+    borderColor: Colors.error,
+  },
+
+  input: {
+    flex: 1,
+    fontSize: 15,
+    color: Colors.textPrimary,
+    paddingVertical: 12,
+  },
+
+  toggle: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: Colors.primary,
+  },
+
+  error: {
+    marginTop: 6,
+    marginLeft: 4,
+    fontSize: 12,
+    color: Colors.error,
   },
 });

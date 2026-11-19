@@ -70,7 +70,7 @@ export default function Index() {
 
       {appFlow === "onboarding-2" && <Onboarding2Screen onNext={() => setAppFlow("onboarding-3")} />}
 
-      {appFlow === "onboarding-3" && <Onboarding3Screen onFinish={() => router.replace("/login")} />}
+      {appFlow === "onboarding-3" && <Onboarding3Screen onFinish={() => router.replace("/auth/login")} />}
     </SafeAreaView>
   );
 }

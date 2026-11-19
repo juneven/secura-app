@@ -13,7 +13,7 @@ export default function PasswordUpdatedScreen() {
 
   const backToLogin = () => {
     session.clearPasswordUpdated();
-    router.replace("/login");
+    router.replace("/auth/login");
   };
 
   return (

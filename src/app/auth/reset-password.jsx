@@ -75,7 +75,7 @@ export default function ResetPasswordScreen() {
       await session.markPasswordUpdated();
 
       // Navigasi ke halaman sukses
-      router.replace("/password-updated");
+      router.replace("/auth/password-updated");
     } catch (err) {
       console.error("Reset password error:", err);
 
@@ -156,7 +156,7 @@ export default function ResetPasswordScreen() {
       />
 
       <Pressable
-        onPress={() => router.replace("/forgot-password")}
+        onPress={() => router.replace("/auth/forgot-password")}
         disabled={loading}
         hitSlop={8}
         style={styles.back}

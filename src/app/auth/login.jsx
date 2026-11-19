@@ -71,7 +71,7 @@ export default function LoginScreen() {
 
   const goVerify = () => {
     router.push({
-      pathname: "/otp-verification",
+      pathname: "/auth/otp-verification",
       params: {
         email: email.trim(),
         purpose: "signup",
@@ -120,7 +120,7 @@ export default function LoginScreen() {
       />
 
       <Pressable
-        onPress={() => router.push("/forgot-password")}
+        onPress={() => router.push("/auth/forgot-password")}
         style={styles.forgot}
         hitSlop={8}
       >
@@ -165,7 +165,7 @@ export default function LoginScreen() {
         </Text>
 
         <Pressable
-          onPress={() => router.push("/signup")}
+          onPress={() => router.push("/auth/signup")}
           hitSlop={8}
         >
           <Text style={styles.linkBold}>

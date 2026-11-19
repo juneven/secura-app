@@ -5,5 +5,5 @@ import * as WebBrowser from 'expo-web-browser';
 WebBrowser.maybeCompleteAuthSession();
 
 export default function AuthCallbackScreen() {
-  return <Redirect href="/login" />;
+  return <Redirect href="/auth/login" />;
 }

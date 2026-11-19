@@ -130,7 +130,7 @@ export default function OtpVerificationScreen() {
         await session.setResetToken(result.data);
 
         // Lanjut ke halaman reset password
-        router.replace("/reset-password");
+        router.replace("/auth/reset-password");
       } else {
         // Verifikasi OTP untuk pendaftaran akun
         const result = await verifyEmail({
@@ -148,7 +148,7 @@ export default function OtpVerificationScreen() {
 
         // Email berhasil diverifikasi
         router.replace({
-          pathname: "/login",
+          pathname: "/auth/login",
           params: {
             verified: "1",
           },
@@ -213,7 +213,7 @@ export default function OtpVerificationScreen() {
       router.back();
     } else {
       router.replace(
-        isReset ? "/forgot-password" : "/signup"
+        isReset ? "/auth/forgot-password" : "/auth/signup"
       );
     }
   };
