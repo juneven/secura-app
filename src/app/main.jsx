@@ -6,19 +6,47 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import BottomTabBar from "../components/BottomTabBar";
 import HomeScreen from "../screens/HomeScreen";
 import HistoryScreen from "../screens/HistoryScreen";
+import ScanDetailScreen from "../screens/ScanDetailScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
 import UserDetailScreen from "../screens/settings/UserDetailScreen";
 
 export default function Main() {
   const [currentView, setCurrentView] = useState("home");
 
+  // Riwayat pengecekan dasar, hanya di memori (hilang saat aplikasi dimulai ulang)
+  const [history, setHistory] = useState([]);
+  const [selectedScan, setSelectedScan] = useState(null);
+
+  const handleAddScan = (record) => {
+    setHistory((prev) => [record, ...prev]);
+  };
+
+  const handleOpenScan = (record) => {
+    setSelectedScan(record);
+    setCurrentView("scan-detail");
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="dark" />
 
-      {currentView === "home" && <HomeScreen />}
+      {currentView === "home" && (
+        <HomeScreen
+          history={history}
+          onAddScan={handleAddScan}
+          onViewAll={() => setCurrentView("history")}
+          onOpenScan={handleOpenScan}
+        />
+      )}
 
-      {currentView === "history" && <HistoryScreen />}
+      {currentView === "history" && <HistoryScreen history={history} />}
+
+      {currentView === "scan-detail" && (
+        <ScanDetailScreen
+          scan={selectedScan}
+          onBack={() => setCurrentView("home")}
+        />
+      )}
 
       {currentView === "settings" && (
         <SettingsScreen
@@ -38,6 +66,8 @@ export default function Main() {
         activeTab={
           currentView === "user-detail"
             ? "settings"
+            : currentView === "scan-detail"
+            ? "home"
             : currentView
         }
         onTabChange={setCurrentView}
