@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { Text, View } from "react-native";
 import styles from "./homeStyles";
 
-// Secura belum punya proteksi real-time, jadi status ini statis "Ready to scan"
 export default function ProtectionBanner() {
   return (
     <View style={styles.protectedCard}>
