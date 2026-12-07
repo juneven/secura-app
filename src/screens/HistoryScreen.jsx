@@ -8,7 +8,6 @@ import { formatRelativeTime, isToday } from "./HomeScreen";
 export default function HistoryScreen({ history = [] }) {
   const [filter, setFilter] = useState("all");
 
-  // Bentuk data sesuai yang dipakai HistoryCard
   const items = history.map((record) => ({
     id: record.id,
     url: record.hostname,
