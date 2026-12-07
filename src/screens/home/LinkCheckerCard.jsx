@@ -2,56 +2,56 @@ import { Ionicons } from "@expo/vector-icons";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import styles from "./homeStyles";
 
-export default function LinkCheckerCard({ linkInput, setLinkInput, handleCheckLink }) {
+export default function LinkCheckerCard({
+  linkInput,
+  setLinkInput,
+  handleCheckLink,
+  handleShareHelp,
+}) {
   return (
     <View style={styles.card}>
       <Text style={styles.cardTitle}>Is this link safe?</Text>
       <Text style={styles.cardSubtitle}>Check a link before you click</Text>
 
-      {/* Input Box */}
       <View style={styles.inputBox}>
         <Ionicons
           name="link-outline"
-          size={22}
-          color="#8DB6F8"
+          size={20}
+          color="#5B8DEF"
           style={styles.inputIcon}
         />
         <TextInput
           style={styles.textInput}
           placeholder="Paste a link here"
-          placeholderTextColor="#A3BEE8"
+          placeholderTextColor="#7A93B8"
           value={linkInput}
           onChangeText={setLinkInput}
           multiline
         />
       </View>
 
-      {/* Tombol Check Link */}
       <TouchableOpacity
         style={styles.checkButton}
         activeOpacity={0.85}
         onPress={handleCheckLink}
+        accessibilityRole="button"
       >
         <Text style={styles.checkButtonText}>Check Link</Text>
       </TouchableOpacity>
 
-      {/* Tombol Share a link from another app */}
       <TouchableOpacity
         style={styles.shareButton}
-        activeOpacity={0.85}
-        onPress={() =>
-          setLinkInput("https://secured-check.org/i/verify-apk-download")
-        }
+        activeOpacity={0.6}
+        onPress={handleShareHelp}
+        accessibilityRole="button"
       >
         <Ionicons
-          name="share-outline"
-          size={18}
-          color="#4E8DF8"
-          style={{ marginRight: 6 }}
+          name="help-circle-outline"
+          size={16}
+          color="#1D4ED8"
+          style={{ marginRight: 5 }}
         />
-        <Text style={styles.shareButtonText}>
-          Share a link from another app
-        </Text>
+        <Text style={styles.shareButtonText}>How to share a link</Text>
       </TouchableOpacity>
     </View>
   );

@@ -6,12 +6,12 @@ export default function ProtectionBanner() {
   return (
     <View style={styles.protectedCard}>
       <View style={styles.protectedIconContainer}>
-        <Ionicons name="shield-checkmark" size={28} color="#4E8DF8" />
+        <Ionicons name="scan-outline" size={22} color="#2563EB" />
       </View>
       <View style={styles.protectedTextContainer}>
-        <Text style={styles.protectedTitle}>You&apos;re protected</Text>
+        <Text style={styles.protectedTitle}>Ready to scan</Text>
         <Text style={styles.protectedSubtitle}>
-          Secura is ready to check suspicious link
+          Check suspicious links anytime.
         </Text>
       </View>
     </View>
