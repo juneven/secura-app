@@ -9,8 +9,12 @@ export default function Onboarding3Screen({ onFinish }) {
         <View style={[styles.indicatorBar, styles.indicatorInactive]} />
         <View style={[styles.indicatorBar, styles.indicatorActive]} />
       </View>
+      <View style={styles.topActionRow} />
       <View style={styles.headingContainer}>
         <Text style={styles.headingText}>Stay Safe{"\n"}Online.</Text>
+        <Text style={styles.supportingText}>
+          Make safer decisions with Secura and browse with greater confidence.
+        </Text>
       </View>
       <View style={styles.illustrationContainer}>
         <Image

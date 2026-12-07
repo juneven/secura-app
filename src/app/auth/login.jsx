@@ -1,21 +1,28 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import AuthScreen from "@/components/AuthScreen";
 import AuthHeader from "@/components/AuthHeader";
 import AuthInput from "@/components/AuthInput";
+import AuthScreen from "@/components/AuthScreen";
 import FormMessage from "@/components/FormMessage";
+import IllustrationPlaceholder from "@/components/IllustrationPlaceholder";
 import PrimaryButton from "@/components/PrimaryButton";
 import SocialLoginButton from "@/components/SocialLoginButton";
-import IllustrationPlaceholder from "@/components/IllustrationPlaceholder";
 import { Colors } from "@/constants/colors";
 import { login } from "@/services/auth";
+import { setConnectivityReport, useConnectivityReport } from "@/services/connectivity";
 import { session, showLoggedInNotice } from "@/services/session";
 import { validateEmail } from "@/utils/validation";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useRef, useState } from "react";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+
+const PRIMARY_BLUE_CONTRAST = "#1668C4";
 
 export default function LoginScreen() {
   const router = useRouter();
   const { verified } = useLocalSearchParams();
+  const connectivity = useConnectivityReport();
+
+  const passwordInputRef = useRef(null);
+  const emptyResetTimerRef = useRef(null);
 
   // Form State
   const [email, setEmail] = useState("");
@@ -23,22 +30,88 @@ export default function LoginScreen() {
 
   // Validation State
   const [errors, setErrors] = useState({});
+  const [emptyFlash, setEmptyFlash] = useState(false);
   const [formError, setFormError] = useState(undefined);
   const [needsVerify, setNeedsVerify] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Login Handler
+  const clearEmptyTimer = () => {
+    if (emptyResetTimerRef.current) {
+      clearTimeout(emptyResetTimerRef.current);
+      emptyResetTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearEmptyTimer();
+  }, []);
+
+  // Validasi real-time saat pengguna mengetik email
+  const handleEmailChange = (text) => {
+    clearEmptyTimer();
+    setEmptyFlash(false);
+    setFormError(undefined);
+    setEmail(text);
+
+    setErrors((prev) => ({
+      ...prev,
+      email: validateEmail(text),
+    }));
+  };
+
+  // Validasi real-time saat pengguna mengetik password
+  const handlePasswordChange = (text) => {
+    clearEmptyTimer();
+    setEmptyFlash(false);
+    setFormError(undefined);
+    setPassword(text);
+
+    setErrors((prev) => ({
+      ...prev,
+      password: text ? undefined : "Password wajib diisi",
+    }));
+  };
+
+  // Sign In Handler
   const onLogin = async () => {
+    if (loading) return;
+
+    clearEmptyTimer();
+    setFormError(undefined);
+    setNeedsVerify(false);
+
+    const isAllEmpty = !email.trim() && !password;
+
     const e = {
       email: validateEmail(email),
       password: password ? undefined : "Password wajib diisi",
     };
 
     setErrors(e);
-    setFormError(undefined);
-    setNeedsVerify(false);
+
+    if (isAllEmpty) {
+      setEmptyFlash(true);
+      emptyResetTimerRef.current = setTimeout(() => {
+        setErrors({});
+        setEmptyFlash(false);
+        emptyResetTimerRef.current = null;
+      }, 3000);
+      return;
+    }
+
+    setEmptyFlash(false);
 
     if (e.email || e.password) return;
+
+    if (Platform.OS === "web" && typeof navigator !== "undefined" && !navigator.onLine) {
+      setConnectivityReport({
+        ...connectivity,
+        internet: { state: "unreachable", reason: "network" },
+        checkedAt: Date.now(),
+      });
+      setFormError("Tidak ada koneksi internet. Periksa koneksi Anda lalu coba lagi.");
+      return;
+    }
 
     setLoading(true);
 
@@ -55,13 +128,21 @@ export default function LoginScreen() {
         return;
       }
 
+      if (result.error?.kind === "network") {
+        setConnectivityReport({
+          ...connectivity,
+          internet: { state: "unreachable", reason: "network" },
+          checkedAt: Date.now(),
+        });
+      }
+
       setFormError(result.error.message);
       setNeedsVerify(
         result.error.code === "EMAIL_NOT_VERIFIED"
       );
     } catch (error) {
       setFormError(
-        "Terjadi kesalahan saat login. Silakan coba lagi."
+        "Terjadi kesalahan saat sign in. Silakan coba lagi."
       );
       console.error("Login error:", error);
     } finally {
@@ -79,53 +160,70 @@ export default function LoginScreen() {
       },
     });
   };
-
-  return (
+  
+return (
     <AuthScreen>
-      <IllustrationPlaceholder
-        name="loginHero"
-        size={150}
-      />
+      <View style={styles.headerSection}>
+        <IllustrationPlaceholder
+          name="loginHero"
+          size={170}
+        />
 
-      <AuthHeader
-        title="Welcome!"
-        subtitle="Login to Continue"
-      />
+        <AuthHeader
+          title="Welcome back!"
+          subtitle="Sign in to your Secura account."
+        />
+      </View>
 
       {verified === "1" && (
         <FormMessage
           kind="success"
-          text="Email berhasil diverifikasi. Silakan login."
+          text="Email berhasil diverifikasi. Silakan sign in."
         />
       )}
 
       <AuthInput
+        label="Email address"
         leftIcon="mailIcon"
-        placeholder="youremail@mail.com"
+        placeholder="name@example.com"
         keyboardType="email-address"
         value={email}
-        onChangeText={setEmail}
+        onChangeText={handleEmailChange}
         error={errors.email}
+        forceError={emptyFlash}
+        autoComplete="email"
         textContentType="emailAddress"
+        importantForAutofill="yes"
+        returnKeyType="next"
+        onSubmitEditing={() => passwordInputRef.current?.focus?.()}
+        containerStyle={styles.inputGap}
       />
 
       <AuthInput
+        ref={passwordInputRef}
+        label="Password"
         leftIcon="lockIcon"
-        placeholder="your password"
+        placeholder="Enter your password"
         isPassword
         value={password}
-        onChangeText={setPassword}
+        onChangeText={handlePasswordChange}
         error={errors.password}
+        forceError={emptyFlash}
+        autoComplete="current-password"
         textContentType="password"
+        importantForAutofill="yes"
+        returnKeyType="done"
+        onSubmitEditing={onLogin}
+        containerStyle={styles.passwordGap}
       />
 
       <Pressable
         onPress={() => router.push("/auth/forgot-password")}
         style={styles.forgot}
-        hitSlop={8}
+        hitSlop={10}
       >
-        <Text style={styles.link}>
-          Forgot Password?
+        <Text style={styles.forgotLink}>
+          Forgot password?
         </Text>
       </Pressable>
 
@@ -147,12 +245,15 @@ export default function LoginScreen() {
       )}
 
       <PrimaryButton
-        title="Login"
+        title="Sign in"
         onPress={onLogin}
         loading={loading}
+        style={styles.signInButton}
+        textStyle={styles.signInButtonText}
       />
 
       <SocialLoginButton
+        disabled={loading}
         onAuthenticated={() => {
           showLoggedInNotice();
           router.replace("/loading");
@@ -166,10 +267,10 @@ export default function LoginScreen() {
 
         <Pressable
           onPress={() => router.push("/auth/signup")}
-          hitSlop={8}
+          hitSlop={10}
         >
           <Text style={styles.linkBold}>
-            Sign Up
+            Sign up
           </Text>
         </Pressable>
       </View>
@@ -178,36 +279,67 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerSection: {
+    alignItems: "center",
+    marginTop: -12,
+    marginBottom: 4,
+  },
+
+  inputGap: {
+    marginBottom: 16,
+  },
+
+  passwordGap: {
+    marginBottom: 8,
+  },
+
   forgot: {
     alignSelf: "flex-end",
-    marginBottom: 16,
+    marginBottom: 18,
     marginTop: 2,
+    paddingVertical: 4,
   },
 
   verify: {
     marginBottom: 14,
   },
 
-  link: {
-    fontSize: 12,
-    color: Colors.textPrimary,
+  forgotLink: {
+    fontSize: 13,
+    color: PRIMARY_BLUE_CONTRAST,
+    fontWeight: "500",
+  },
+
+  signInButton: {
+    backgroundColor: PRIMARY_BLUE_CONTRAST,
+    shadowColor: "#0F1B33",
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    elevation: 1,
+  },
+
+  signInButtonText: {
     fontWeight: "600",
   },
 
   footer: {
     flexDirection: "row",
-    marginTop: 22,
+    marginTop: 18,
     alignItems: "center",
   },
 
   muted: {
-    fontSize: 12,
+    fontSize: 13,
     color: Colors.textSecondary,
   },
 
   linkBold: {
-    fontSize: 12,
-    color: Colors.primary,
-    fontWeight: "700",
+    fontSize: 13,
+    color: PRIMARY_BLUE_CONTRAST,
+    fontWeight: "600",
   },
 });

@@ -1,7 +1,7 @@
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import styles from "./onBoardingStyles.js";
 
-export default function Onboarding1Screen({ onNext }) {
+export default function Onboarding1Screen({ onNext, onSkip }) {
   return (
     <View style={styles.onboardingContainer}>
       <View style={styles.indicatorRow}>
@@ -11,6 +11,9 @@ export default function Onboarding1Screen({ onNext }) {
       </View>
       <View style={styles.headingContainer}>
         <Text style={styles.headingText}>Think Before{"\n"}You Click.</Text>
+        <Text style={styles.supportingText}>
+          Check suspicious links and stay one step ahead of online threats.
+        </Text>
       </View>
       <View style={styles.illustrationContainer}>
         <Image
@@ -20,6 +23,15 @@ export default function Onboarding1Screen({ onNext }) {
         />
       </View>
       <View style={styles.buttonContainer}>
+        <TouchableOpacity
+          style={styles.skipButton}
+          activeOpacity={0.85}
+          onPress={onSkip}
+          accessibilityRole="button"
+          accessibilityLabel="Skip onboarding"
+        >
+          <Text style={styles.skipButtonText}>Skip</Text>
+        </TouchableOpacity>
         <TouchableOpacity
           style={styles.primaryButton}
           activeOpacity={0.85}
