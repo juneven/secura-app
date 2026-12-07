@@ -10,10 +10,10 @@ export default StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 28,
   },
-  indicatorRow: {
+ indicatorRow: {
     flexDirection: "row",
     gap: 8,
-    marginBottom: 24,
+    marginBottom: 20,
     marginTop: 4,
   },
   indicatorBar: {
@@ -28,7 +28,7 @@ export default StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.4)",
   },
   headingContainer: {
-    marginBottom: 8,
+    marginBottom: 12,
   },
   headingText: {
     fontSize: 34,
@@ -37,20 +37,47 @@ export default StyleSheet.create({
     lineHeight: 42,
     letterSpacing: -0.5,
   },
-  illustrationContainer: {
+  supportingText: {
+    marginTop: 10,
+    fontSize: 16,
+    lineHeight: 23,
+    fontWeight: "500",
+    color: "rgba(255, 255, 255, 0.9)",
+  },
+ illustrationContainer: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    paddingVertical: 16,
+    paddingTop: 0,
+    paddingBottom: 24,
+    marginTop: -12,
   },
   illustrationImage: {
-    width: width * 0.76,
-    height: width * 0.76,
-    maxWidth: 320,
-    maxHeight: 320,
+    width: width * 0.72,
+    height: width * 0.72,
+    maxWidth: 290,
+    maxHeight: 290,
   },
   buttonContainer: {
     paddingBottom: 8,
+    gap: 12,
+    minHeight: 136,
+    justifyContent: "flex-end",
+  },
+  skipButton: {
+    backgroundColor: "#4F89F5",
+    borderWidth: 1.5,
+    borderColor: "rgba(255, 255, 255, 0.65)",
+    borderRadius: 20,
+    paddingVertical: 16,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  skipButtonText: {
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "700",
+    letterSpacing: 0.2,
   },
   primaryButton: {
     backgroundColor: "#FFFFFF",

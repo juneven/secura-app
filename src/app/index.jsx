@@ -66,11 +66,23 @@ export default function Index() {
         </View>
       )}
 
-      {appFlow === "onboarding-1" && <Onboarding1Screen onNext={() => setAppFlow("onboarding-2")} />}
+     {appFlow === "onboarding-1" && (
+        <Onboarding1Screen
+          onNext={() => setAppFlow("onboarding-2")}
+          onSkip={() => router.replace("/auth/login")}
+        />
+      )}
 
-      {appFlow === "onboarding-2" && <Onboarding2Screen onNext={() => setAppFlow("onboarding-3")} />}
+      {appFlow === "onboarding-2" && (
+        <Onboarding2Screen
+          onNext={() => setAppFlow("onboarding-3")}
+          onSkip={() => router.replace("/auth/login")}
+        />
+      )}
 
-      {appFlow === "onboarding-3" && <Onboarding3Screen onFinish={() => router.replace("/auth/login")} />}
+      {appFlow === "onboarding-3" && 
+      <Onboarding3Screen 
+      onFinish={() => router.replace("/auth/login")} />}
     </SafeAreaView>
   );
 }
