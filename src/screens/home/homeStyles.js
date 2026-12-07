@@ -1,11 +1,9 @@
 import { StyleSheet } from "react-native";
 
-// Warna khusus layar Home
 const NAVY = "#0F1B33";
 const BLUE = "#2563EB";
 const MUTED = "#5B6B86";
 
-// Ukuran aset logo dan area logo yang terlihat (px pada aset asli, sudah + margin)
 const LOGO_ASSET = { w: 1280, h: 720 };
 const LOGO_CROP = { x: 28, y: 191, w: 1228, h: 393 };
 const pct = (value) => `${(value * 100).toFixed(4)}%`;
@@ -21,11 +19,6 @@ const styles = StyleSheet.create({
     paddingBottom: 110,
   },
 
-  // Logo: aset 1280x720 punya area transparan besar di sekeliling logo.
-  // Frame hanya menampilkan area logo (dengan sedikit margin) dan gambar
-  // diskalakan proporsional di dalamnya, sehingga tidak terpotong/terdistorsi.
-  // Ukuran memakai persentase + aspectRatio (bukan Dimensions/window) agar
-  // hasil render server dan klien identik (tidak ada hydration mismatch).
   header: {
     marginBottom: 12,
     marginTop: 4,
@@ -44,7 +37,6 @@ const styles = StyleSheet.create({
     top: pct(-LOGO_CROP.y / LOGO_CROP.h),
   },
 
-  // Link Scanner Card
   card: {
     backgroundColor: "#D6E6FE",
     borderRadius: 20,
@@ -103,7 +95,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  // Share Link: aksi sekunder (tanpa latar putih)
   shareButton: {
     flexDirection: "row",
     alignItems: "center",
@@ -119,7 +110,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
 
-  // Security Status Card
   protectedCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
@@ -155,7 +145,6 @@ const styles = StyleSheet.create({
     color: MUTED,
   },
 
-  // Recent Checks
   sectionHeader: {
     flexDirection: "row",
     alignItems: "center",
@@ -214,7 +203,7 @@ const styles = StyleSheet.create({
     fontWeight: "400",
     marginRight: 2,
   },
-  // Teks status memakai warna lebih gelap agar kontras di latar putih
+
   textRed: {
     color: "#DC2626",
   },
@@ -225,7 +214,6 @@ const styles = StyleSheet.create({
     color: "#047857",
   },
 
-  // Empty state
   emptyCard: {
     backgroundColor: "#FFFFFF",
     borderRadius: 14,
