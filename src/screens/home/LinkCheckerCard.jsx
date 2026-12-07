@@ -13,7 +13,6 @@ export default function LinkCheckerCard({
       <Text style={styles.cardTitle}>Is this link safe?</Text>
       <Text style={styles.cardSubtitle}>Check a link before you click</Text>
 
-      {/* Input Box */}
       <View style={styles.inputBox}>
         <Ionicons
           name="link-outline"
@@ -31,7 +30,6 @@ export default function LinkCheckerCard({
         />
       </View>
 
-      {/* Tombol Check Link */}
       <TouchableOpacity
         style={styles.checkButton}
         activeOpacity={0.85}
@@ -41,7 +39,6 @@ export default function LinkCheckerCard({
         <Text style={styles.checkButtonText}>Check Link</Text>
       </TouchableOpacity>
 
-      {/* Aksi sekunder: menampilkan petunjuk, bukan fitur share-target */}
       <TouchableOpacity
         style={styles.shareButton}
         activeOpacity={0.6}
