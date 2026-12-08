@@ -13,17 +13,38 @@ import UserDetailScreen from "../screens/settings/UserDetailScreen";
 export default function Main() {
   const [currentView, setCurrentView] = useState("home");
 
-  // Riwayat pengecekan dasar, hanya di memori (hilang saat aplikasi dimulai ulang)
+  const [previousView, setPreviousView] = useState("home");
+
   const [history, setHistory] = useState([]);
+
   const [selectedScan, setSelectedScan] = useState(null);
+
+  // Add new scan to the shared history.
 
   const handleAddScan = (record) => {
     setHistory((prev) => [record, ...prev]);
   };
 
+  // Open scan detail from Home or History.
+
   const handleOpenScan = (record) => {
+    if (!record) return;
+
+    setPreviousView(
+      currentView === "history" ? "history" : "home"
+    );
+
     setSelectedScan(record);
+
     setCurrentView("scan-detail");
+  };
+
+  // Return to the previous screen.
+
+  const handleBackFromScan = () => {
+    setCurrentView(previousView);
+
+    setSelectedScan(null);
   };
 
   return (
@@ -39,12 +60,17 @@ export default function Main() {
         />
       )}
 
-      {currentView === "history" && <HistoryScreen history={history} />}
+      {currentView === "history" && (
+        <HistoryScreen
+          history={history}
+          onOpenScan={handleOpenScan}
+        />
+      )}
 
       {currentView === "scan-detail" && (
         <ScanDetailScreen
           scan={selectedScan}
-          onBack={() => setCurrentView("home")}
+          onBack={handleBackFromScan}
         />
       )}
 
@@ -67,7 +93,7 @@ export default function Main() {
           currentView === "user-detail"
             ? "settings"
             : currentView === "scan-detail"
-            ? "home"
+            ? previousView
             : currentView
         }
         onTabChange={setCurrentView}

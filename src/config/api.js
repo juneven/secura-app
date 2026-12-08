@@ -67,3 +67,31 @@ export const AUTH_CONFIGURED = AUTH_CONFIG_PROBLEM === null;
 export const AUTH_BASE_URL = AUTH_CONFIGURED ? `${supaUrl}/auth/v1` : null;
 
 export const AUTH_API_KEY = AUTH_CONFIGURED ? supaKey : null;
+
+// Secura Hybrid Detection Backend
+const analysisBaseUrl = (
+  process.env.EXPO_PUBLIC_SECURA_API_URL ?? ""
+).trim().replace(/\/+$/, "");
+
+const analysisDevelopmentKey = (
+  process.env.EXPO_PUBLIC_SECURA_DEV_API_KEY ?? ""
+).trim();
+
+export const ANALYSIS_BASE_URL = analysisBaseUrl;
+
+export const ANALYSIS_DEV_KEY = analysisDevelopmentKey;
+
+export const ANALYSIS_TIMEOUT_MS = 20000;
+
+export const ANALYSIS_ENDPOINTS = {
+  health: "/health",
+  analyze: "/api/v1/analyze",
+};
+
+export const ANALYSIS_CONFIGURED =
+  __DEV__ &&
+  Boolean(analysisDevelopmentKey) &&
+  (
+    analysisBaseUrl.startsWith("https://") ||
+    analysisBaseUrl.startsWith("http://")
+  );

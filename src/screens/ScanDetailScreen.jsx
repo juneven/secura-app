@@ -1,11 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { formatTimestamp } from "./HomeScreen";
 import ShieldBadge from "./history/ShieldBadge";
 
@@ -18,25 +12,32 @@ const STATUS_COLOR = {
 export default function ScanDetailScreen({ scan, onBack }) {
   if (!scan) return null;
 
-  const matched = scan.matchedKeywords ?? [];
-  const reason =
-    matched.length > 0
-      ? `The link contains: ${matched.join(", ")}.`
-      : "None of the words Secura looks for were found in this link.";
+  const reason = scan.message ?? "Security check information is unavailable.";
+
+  const indicators = Array.isArray(scan.indicators) ? scan.indicators : [];
+
+  const threatTypes = Array.isArray(scan.threatTypes) ? scan.threatTypes : [];
+
+  const threatLabels = {
+    SOCIAL_ENGINEERING: "Social Engineering / Phishing",
+    MALWARE: "Malware",
+    UNWANTED_SOFTWARE: "Unwanted Software",
+    POTENTIALLY_HARMFUL_APPLICATION: "Potentially Harmful Application",
+  };
+
+  const openAdvisory = async () => {
+    const advisoryUrl = "https://www.google.com/safebrowsing/";
+
+    try {
+      await Linking.openURL(advisoryUrl);
+    } catch {
+      // Keep the result screen available.
+    }
+  };
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <TouchableOpacity
-        style={styles.backButton}
-        activeOpacity={0.6}
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel="Back"
-      >
+    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <TouchableOpacity style={styles.backButton} activeOpacity={0.6} onPress={onBack} accessibilityRole="button" accessibilityLabel="Back">
         <Ionicons name="chevron-back" size={20} color="#2563EB" />
         <Text style={styles.backText}>Back</Text>
       </TouchableOpacity>
@@ -46,14 +47,7 @@ export default function ScanDetailScreen({ scan, onBack }) {
       <View style={styles.card}>
         <View style={styles.resultRow}>
           <ShieldBadge status={scan.status} />
-          <Text
-            style={[
-              styles.resultLabel,
-              { color: STATUS_COLOR[scan.status] ?? STATUS_COLOR.safe },
-            ]}
-          >
-            {scan.statusLabel}
-          </Text>
+          <Text style={[styles.resultLabel, { color: STATUS_COLOR[scan.status] ?? STATUS_COLOR.safe }]}>{scan.statusLabel}</Text>
         </View>
 
         <Text style={styles.fieldLabel}>Hostname</Text>
@@ -69,25 +63,51 @@ export default function ScanDetailScreen({ scan, onBack }) {
         <Text style={styles.fieldLabel}>Checked</Text>
         <Text style={styles.fieldValue}>{formatTimestamp(scan.checkedAt)}</Text>
 
+        {threatTypes.length > 0 && (
+          <>
+            <Text style={styles.fieldLabel}>Detected threats</Text>
+
+            {threatTypes.map((threat, index) => (
+              <Text key={`${threat}-${index}`} style={[styles.fieldValue, { color: "#DC2626" }]}>
+                {threatLabels[threat] ?? "Potential security threat"}
+              </Text>
+            ))}
+          </>
+        )}
+
         <Text style={styles.fieldLabel}>Why</Text>
-        <Text style={[styles.fieldValue, styles.lastField]}>{reason}</Text>
+
+        <Text style={styles.fieldValue}>{reason}</Text>
+
+        {indicators.length > 0 && (
+          <>
+            <Text style={styles.fieldLabel}>Risk indicators</Text>
+
+            {indicators.map((indicator, index) => (
+              <Text key={`${indicator.code}-${index}`} style={styles.indicatorText}>
+                {"• "}
+                {indicator.description}
+              </Text>
+            ))}
+          </>
+        )}
+
+        {scan.checksComplete === false && <Text style={styles.incompleteNotice}>Some security checks could not be completed. Please try again before opening this link.</Text>}
+
+        {scan.attribution?.text && (
+          <TouchableOpacity activeOpacity={0.7} onPress={openAdvisory} accessibilityRole="link">
+            <Text style={styles.advisoryText}>Advisory provided by Google</Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={styles.notice}>
-        <Ionicons
-          name="information-circle-outline"
-          size={20}
-          color="#1D4ED8"
-          style={styles.noticeIcon}
-        />
+        <Ionicons name="information-circle-outline" size={20} color="#1D4ED8" style={styles.noticeIcon} />
+
         <View style={styles.noticeTexts}>
-          <Text style={styles.noticeTitle}>Basic local check</Text>
-          <Text style={styles.noticeBody}>
-            Secura only looked for a few suspicious words in the link, on this
-            device. It did not contact any security service, so this result
-            does not verify that the link is safe. Stay careful before opening
-            any link.
-          </Text>
+          <Text style={styles.noticeTitle}>Security notice</Text>
+
+          <Text style={styles.noticeBody}>This result is based on available threat intelligence and URL security checks. No detection system can guarantee that a link is completely safe. Always use caution before opening any link.</Text>
         </View>
       </View>
     </ScrollView>
@@ -182,5 +202,29 @@ const styles = StyleSheet.create({
     fontWeight: "400",
     color: "#33445F",
     lineHeight: 19,
+  },
+  indicatorText: {
+    fontSize: 13,
+    fontWeight: "400",
+    color: "#33445F",
+    lineHeight: 19,
+    marginBottom: 6,
+  },
+
+  incompleteNotice: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: "#B45309",
+    lineHeight: 19,
+    marginTop: 6,
+    marginBottom: 8,
+  },
+
+  advisoryText: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: "#2563EB",
+    textDecorationLine: "underline",
+    marginTop: 10,
   },
 });
