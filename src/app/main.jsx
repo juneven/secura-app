@@ -1,11 +1,12 @@
+import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { StyleSheet } from "react-native";
-import { StatusBar } from "expo-status-bar";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import QRScannerScreen from "../screens/QRScannerScreen";
 import BottomTabBar from "../components/BottomTabBar";
-import HomeScreen from "../screens/HomeScreen";
 import HistoryScreen from "../screens/HistoryScreen";
+import HomeScreen from "../screens/HomeScreen";
 import ScanDetailScreen from "../screens/ScanDetailScreen";
 import SettingsScreen from "../screens/settings/SettingsScreen";
 import UserDetailScreen from "../screens/settings/UserDetailScreen";
@@ -19,20 +20,34 @@ export default function Main() {
 
   const [selectedScan, setSelectedScan] = useState(null);
 
-  // Add new scan to the shared history.
+  const [qrScanCompleted, setQrScanCompleted] = useState(false);
 
   const handleAddScan = (record) => {
     setHistory((prev) => [record, ...prev]);
   };
 
-  // Open scan detail from Home or History.
+  const handleOpenQRScanner = () => {
+    setQrScanCompleted(false);
+    setCurrentView("qr-scanner");
+  };
+
+  const handleQRScanComplete = (record) => {
+    handleAddScan(record);
+
+    setQrScanCompleted(true);
+
+    setCurrentView("home");
+  };
+
+  const handleBackFromQR = () => {
+    setQrScanCompleted(false);
+    setCurrentView("home");
+  };
 
   const handleOpenScan = (record) => {
     if (!record) return;
 
-    setPreviousView(
-      currentView === "history" ? "history" : "home"
-    );
+    setPreviousView(currentView === "history" ? "history" : "home");
 
     setSelectedScan(record);
 
@@ -57,47 +72,23 @@ export default function Main() {
           onAddScan={handleAddScan}
           onViewAll={() => setCurrentView("history")}
           onOpenScan={handleOpenScan}
+          onOpenQRScanner={handleOpenQRScanner}
+          qrScanCompleted={qrScanCompleted}
+          onConsumeQRCompletion={() => setQrScanCompleted(false)}
         />
       )}
 
-      {currentView === "history" && (
-        <HistoryScreen
-          history={history}
-          onOpenScan={handleOpenScan}
-        />
-      )}
+      {currentView === "qr-scanner" && <QRScannerScreen onBack={handleBackFromQR} onScanComplete={handleQRScanComplete} />}
 
-      {currentView === "scan-detail" && (
-        <ScanDetailScreen
-          scan={selectedScan}
-          onBack={handleBackFromScan}
-        />
-      )}
+      {currentView === "history" && <HistoryScreen history={history} onOpenScan={handleOpenScan} />}
 
-      {currentView === "settings" && (
-        <SettingsScreen
-          onNavigateToUserDetail={() =>
-            setCurrentView("user-detail")
-          }
-        />
-      )}
+      {currentView === "scan-detail" && <ScanDetailScreen scan={selectedScan} onBack={handleBackFromScan} />}
 
-      {currentView === "user-detail" && (
-        <UserDetailScreen
-          onBack={() => setCurrentView("settings")}
-        />
-      )}
+      {currentView === "settings" && <SettingsScreen onNavigateToUserDetail={() => setCurrentView("user-detail")} />}
 
-      <BottomTabBar
-        activeTab={
-          currentView === "user-detail"
-            ? "settings"
-            : currentView === "scan-detail"
-            ? previousView
-            : currentView
-        }
-        onTabChange={setCurrentView}
-      />
+      {currentView === "user-detail" && <UserDetailScreen onBack={() => setCurrentView("settings")} />}
+
+      <BottomTabBar activeTab={currentView === "user-detail" ? "settings" : currentView === "scan-detail" ? previousView : currentView} onTabChange={setCurrentView} />
     </SafeAreaView>
   );
 }
