@@ -1,0 +1,24 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@/assets/*": ["./assets/*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "src/app/index.jsx",
+    "src/screens/HomeScreen.jsx",
+    "src/screens/HistoryScreen.jsx",
+    "src/screens/settings/UserDetailScreen.jsx",
+    "src/screens/settings/SettingsScreen.jsx"
+, "src/app/auth/login.jsx",
+    "expo-env.d.ts"
+, "src/app/auth/auth-callback.jsx"
+, "src/constants/assets.js", "src/constants/colors.js", "src/config/api.js", "src/config/network.js", "src/hooks/useRequest.js", "src/services/api.js", "src/services/auth.js", "src/services/connectivity.js", "src/services/session.js", "src/services/socialAuth.js", "src/services/startup.js", "src/utils/network.js", "src/utils/request.js", "src/utils/validation.js"  ]
+}
