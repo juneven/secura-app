@@ -29,17 +29,10 @@ function httpMessage(status, code) {
   }
 
   if (status >= 500) {
-<<<<<<< HEAD
-    return "Server SECURA sedang bermasalah. Coba lagi nanti.";
-  }
-
-  return `Permintaan gagal (HTTP ${status}).`;
-=======
     return "The SECURA server is having problems. Please try again later.";
   }
 
   return `Request failed (HTTP ${status}).`;
->>>>>>> remotes/origin/feature/Logout-dll
 }
 
 // Memeriksa apakah nilai berupa objek
@@ -55,11 +48,7 @@ export async function apiPost(path, payload, signal) {
       ok: false,
       error: {
         kind: "not-configured",
-<<<<<<< HEAD
-        message: API_CONFIG_PROBLEM ?? "Server SECURA belum dikonfigurasi (EXPO_PUBLIC_API_URL kosong).",
-=======
         message: API_CONFIG_PROBLEM ?? "The SECURA server is not configured (EXPO_PUBLIC_API_URL is empty).",
->>>>>>> remotes/origin/feature/Logout-dll
       },
     };
   }
@@ -200,11 +189,7 @@ export async function authRequest(method, path, payload, bearer, signal) {
       ok: false,
       error: {
         kind: "not-configured",
-<<<<<<< HEAD
-        message: AUTH_CONFIG_PROBLEM ?? "Supabase belum dikonfigurasi.",
-=======
         message: AUTH_CONFIG_PROBLEM ?? "Supabase is not configured.",
->>>>>>> remotes/origin/feature/Logout-dll
       },
     };
   }
@@ -287,22 +272,14 @@ export async function authRequest(method, path, payload, bearer, signal) {
     const retryAfter = wait ? Number(wait[1]) : undefined;
 
     if (retryAfter !== undefined) {
-<<<<<<< HEAD
-      message = `Tunggu ${retryAfter} detik sebelum meminta kode lagi.`;
-=======
       message = `Wait ${retryAfter} seconds before requesting a code again.`;
->>>>>>> remotes/origin/feature/Logout-dll
     }
 
     // 404/405: kemungkinan URL salah
     if (status === 404 || status === 405) {
       const host = AUTH_BASE_URL.replace(/^https:\/\//, "").split("/")[0];
 
-<<<<<<< HEAD
-      message += ` Periksa EXPO_PUBLIC_SUPABASE_URL (sekarang menuju ${host}).`;
-=======
       message += ` Check EXPO_PUBLIC_SUPABASE_URL (currently pointing to ${host}).`;
->>>>>>> remotes/origin/feature/Logout-dll
     }
 
     return {

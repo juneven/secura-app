@@ -38,15 +38,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginRight: 14,
   },
-<<<<<<< HEAD
-=======
   avatarPhoto: {
     width: 44,
     height: 44,
     borderRadius: 22,
     marginRight: 14,
   },
->>>>>>> remotes/origin/feature/Logout-dll
   avatarEmoji: {
     fontSize: 20,
   },

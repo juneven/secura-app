@@ -1,15 +1,21 @@
-// Backend lama: HTTPS wajib, HTTP hanya saat development
-const raw = (process.env.EXPO_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
+const raw = (process.env.EXPO_PUBLIC_API_URL ?? "")
+  .trim()
+  .replace(/\/+$/, "");
 
-const isAllowed = raw.startsWith("https://") || (__DEV__ && raw.startsWith("http://"));
+const isAllowed =
+  raw.startsWith("https://") ||
+  (__DEV__ && raw.startsWith("http://"));
 
-export const API_BASE_URL = raw && isAllowed ? raw : null;
+export const API_BASE_URL =
+  raw && isAllowed ? raw : null;
 
-export const API_CONFIG_PROBLEM = raw && !isAllowed ? "EXPO_PUBLIC_API_URL must start with https://" : null;
+export const API_CONFIG_PROBLEM =
+  raw && !isAllowed
+    ? "EXPO_PUBLIC_API_URL must start with https://"
+    : null;
 
 export const API_TIMEOUT_MS = 10000;
 
-// Endpoint backend lama
 export const ENDPOINTS = {
   health: "/health",
   register: "/auth/register",
@@ -23,12 +29,16 @@ export const ENDPOINTS = {
   socialExchange: "/auth/social/exchange",
 };
 
-// Supabase Auth: hanya publishable key yang boleh ada di app
-const supaUrl = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? "").trim().replace(/\/+$/, "");
+const supaUrl = (
+  process.env.EXPO_PUBLIC_SUPABASE_URL ?? ""
+)
+  .trim()
+  .replace(/\/+$/, "");
 
-const supaKey = (process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "").trim();
+const supaKey = (
+  process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? ""
+).trim();
 
-// Memeriksa konfigurasi Supabase Auth
 function findAuthProblem() {
   if (!supaUrl || !supaKey) {
     return "Supabase is not configured: set EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local, then run npx expo start -c.";
@@ -38,8 +48,9 @@ function findAuthProblem() {
     return "EXPO_PUBLIC_SUPABASE_URL must start with https://";
   }
 
-  // Mendeteksi URL dashboard Supabase yang salah
-  const parts = supaUrl.match(/^https:\/\/([^/]+)(\/.*)?$/i);
+  const parts = supaUrl.match(
+    /^https:\/\/([^/]+)(\/.*)?$/i
+  );
 
   const host = parts?.[1] ?? "";
   const path = parts?.[2] ?? "";
@@ -59,11 +70,37 @@ function findAuthProblem() {
   return null;
 }
 
-// Status konfigurasi autentikasi
 export const AUTH_CONFIG_PROBLEM = findAuthProblem();
 
-export const AUTH_CONFIGURED = AUTH_CONFIG_PROBLEM === null;
+export const AUTH_CONFIGURED =
+  AUTH_CONFIG_PROBLEM === null;
 
-export const AUTH_BASE_URL = AUTH_CONFIGURED ? `${supaUrl}/auth/v1` : null;
+export const AUTH_BASE_URL =
+  AUTH_CONFIGURED
+    ? `${supaUrl}/auth/v1`
+    : null;
 
-export const AUTH_API_KEY = AUTH_CONFIGURED ? supaKey : null;
+export const AUTH_API_KEY =
+  AUTH_CONFIGURED ? supaKey : null;
+
+export const ANALYSIS_BASE_URL = (
+  process.env.EXPO_PUBLIC_SECURA_API_URL ?? ""
+)
+  .trim()
+  .replace(/\/+$/, "");
+
+export const ANALYSIS_DEV_KEY = (
+  process.env.EXPO_PUBLIC_SECURA_DEV_API_KEY ?? ""
+).trim();
+
+export const ANALYSIS_TIMEOUT_MS = 20000;
+
+export const ANALYSIS_ENDPOINTS = {
+  health: "/health",
+  analyze: "/api/v1/analyze",
+};
+
+export const ANALYSIS_CONFIGURED =
+  __DEV__ &&
+  Boolean(ANALYSIS_DEV_KEY) &&
+  /^https?:\/\//i.test(ANALYSIS_BASE_URL);
