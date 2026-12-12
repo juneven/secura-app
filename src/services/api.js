@@ -3,20 +3,20 @@ import { API_BASE_URL, API_CONFIG_PROBLEM, API_TIMEOUT_MS, AUTH_API_KEY, AUTH_BA
 import { NetworkError, runRequest } from "@/utils/request";
 
 const CODE_MESSAGES = {
-  INVALID_CREDENTIALS: "Email atau password salah.",
-  EMAIL_NOT_VERIFIED: "Email belum diverifikasi.",
-  EMAIL_TAKEN: "Email sudah terdaftar.",
-  CODE_INVALID: "Kode salah. Periksa kembali kode di email Anda.",
-  CODE_EXPIRED: "Kode salah atau sudah kedaluwarsa. Periksa kode, atau minta kode baru.",
-  RESET_TOKEN_INVALID: "Sesi reset password sudah berakhir. Ulangi dari Forgot Password.",
-  RATE_LIMITED: "Terlalu banyak percobaan. Coba lagi beberapa saat lagi.",
-  VALIDATION_ERROR: "Data yang dikirim tidak valid.",
-  WEAK_PASSWORD: "Password terlalu lemah. Gunakan kombinasi huruf dan angka yang lebih panjang.",
-  SAME_PASSWORD: "Password baru harus berbeda dari password lama.",
-  EMAIL_INVALID: "Alamat email ditolak server. Gunakan email asli yang Anda kendalikan.",
-  EMAIL_RATE_LIMITED: "Batas pengiriman email tercapai. Layanan email bawaan Supabase sangat terbatas; tunggu beberapa menit atau pasang SMTP sendiri.",
-  SIGNUP_DISABLED: "Pendaftaran sedang dinonaktifkan di server.",
-  EMAIL_SEND_FAILED: "Server gagal mengirim email. Periksa pengaturan email di Supabase (Authentication > Logs).",
+  INVALID_CREDENTIALS: "Incorrect email or password.",
+  EMAIL_NOT_VERIFIED: "Email has not been verified.",
+  EMAIL_TAKEN: "Email is already registered.",
+  CODE_INVALID: "Incorrect code. Check the code in your email again.",
+  CODE_EXPIRED: "The code is incorrect or has expired. Check the code, or request a new one.",
+  RESET_TOKEN_INVALID: "The password reset session has ended. Start again from Forgot Password.",
+  RATE_LIMITED: "Too many attempts. Please try again in a moment.",
+  VALIDATION_ERROR: "The submitted data is invalid.",
+  WEAK_PASSWORD: "Password is too weak. Use a longer combination of letters and numbers.",
+  SAME_PASSWORD: "The new password must be different from the old password.",
+  EMAIL_INVALID: "The email address was rejected by the server. Use a real email address that you control.",
+  EMAIL_RATE_LIMITED: "Email sending limit reached. The built-in Supabase email service is very limited; wait a few minutes or set up your own SMTP.",
+  SIGNUP_DISABLED: "Sign-up is currently disabled on the server.",
+  EMAIL_SEND_FAILED: "The server failed to send the email. Check the email settings in Supabase (Authentication > Logs).",
 };
 
 function httpMessage(status, code) {
@@ -29,10 +29,17 @@ function httpMessage(status, code) {
   }
 
   if (status >= 500) {
+<<<<<<< HEAD
     return "Server SECURA sedang bermasalah. Coba lagi nanti.";
   }
 
   return `Permintaan gagal (HTTP ${status}).`;
+=======
+    return "The SECURA server is having problems. Please try again later.";
+  }
+
+  return `Request failed (HTTP ${status}).`;
+>>>>>>> remotes/origin/feature/Logout-dll
 }
 
 // Memeriksa apakah nilai berupa objek
@@ -48,7 +55,11 @@ export async function apiPost(path, payload, signal) {
       ok: false,
       error: {
         kind: "not-configured",
+<<<<<<< HEAD
         message: API_CONFIG_PROBLEM ?? "Server SECURA belum dikonfigurasi (EXPO_PUBLIC_API_URL kosong).",
+=======
+        message: API_CONFIG_PROBLEM ?? "The SECURA server is not configured (EXPO_PUBLIC_API_URL is empty).",
+>>>>>>> remotes/origin/feature/Logout-dll
       },
     };
   }
@@ -189,7 +200,11 @@ export async function authRequest(method, path, payload, bearer, signal) {
       ok: false,
       error: {
         kind: "not-configured",
+<<<<<<< HEAD
         message: AUTH_CONFIG_PROBLEM ?? "Supabase belum dikonfigurasi.",
+=======
+        message: AUTH_CONFIG_PROBLEM ?? "Supabase is not configured.",
+>>>>>>> remotes/origin/feature/Logout-dll
       },
     };
   }
@@ -272,14 +287,22 @@ export async function authRequest(method, path, payload, bearer, signal) {
     const retryAfter = wait ? Number(wait[1]) : undefined;
 
     if (retryAfter !== undefined) {
+<<<<<<< HEAD
       message = `Tunggu ${retryAfter} detik sebelum meminta kode lagi.`;
+=======
+      message = `Wait ${retryAfter} seconds before requesting a code again.`;
+>>>>>>> remotes/origin/feature/Logout-dll
     }
 
     // 404/405: kemungkinan URL salah
     if (status === 404 || status === 405) {
       const host = AUTH_BASE_URL.replace(/^https:\/\//, "").split("/")[0];
 
+<<<<<<< HEAD
       message += ` Periksa EXPO_PUBLIC_SUPABASE_URL (sekarang menuju ${host}).`;
+=======
+      message += ` Check EXPO_PUBLIC_SUPABASE_URL (currently pointing to ${host}).`;
+>>>>>>> remotes/origin/feature/Logout-dll
     }
 
     return {

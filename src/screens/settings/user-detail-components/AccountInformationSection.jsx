@@ -1,8 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import Text from "@/components/AppText";
+import { useProfile } from "@/services/profile";
 import styles from "./userDetailStyles";
 
 export default function AccountInformationSection() {
+  const { name, email } = useProfile();
+
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>Account Information</Text>
@@ -13,7 +17,7 @@ export default function AccountInformationSection() {
           </View>
           <View style={styles.rowText}>
             <Text style={styles.label}>Name</Text>
-            <Text style={styles.value}>Secura User</Text>
+            <Text style={styles.value}>{name}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#4E8DF8" />
         </View>
@@ -26,7 +30,7 @@ export default function AccountInformationSection() {
           </View>
           <View style={styles.rowText}>
             <Text style={styles.label}>Email</Text>
-            <Text style={styles.value}>youremail@gmail.com</Text>
+            <Text style={styles.value}>{email || "Email unavailable"}</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color="#4E8DF8" />
         </View>

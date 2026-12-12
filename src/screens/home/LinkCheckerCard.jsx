@@ -1,12 +1,13 @@
 import { Ionicons } from "@expo/vector-icons";
-
 import {
   ActivityIndicator,
-  Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+
+import Text, { scaleTextStyle } from "@/components/AppText";
+import { useSettings } from "@/services/settings";
 
 import styles from "./homeStyles";
 
@@ -17,8 +18,11 @@ export default function LinkCheckerCard({
   handleShareHelp,
   isAnalyzing = false,
 }) {
+  const { largeText } = useSettings();
+
   return (
     <View style={styles.card}>
+      {/* Card title and subtitle */}
 
       <Text style={styles.cardTitle}>
         Is this link safe?
@@ -27,6 +31,8 @@ export default function LinkCheckerCard({
       <Text style={styles.cardSubtitle}>
         Check a link before you click
       </Text>
+
+      {/* URL input */}
 
       <View style={styles.inputBox}>
         <Ionicons
@@ -37,7 +43,10 @@ export default function LinkCheckerCard({
         />
 
         <TextInput
-          style={styles.textInput}
+          style={scaleTextStyle(
+            styles.textInput,
+            largeText
+          )}
           placeholder="Paste a link here"
           placeholderTextColor="#7A93B8"
           value={linkInput}
@@ -50,12 +59,12 @@ export default function LinkCheckerCard({
         />
       </View>
 
+      {/* Check Link button */}
+
       <TouchableOpacity
         style={[
           styles.checkButton,
-          isAnalyzing && {
-            opacity: 0.8,
-          },
+          isAnalyzing && { opacity: 0.8 },
         ]}
         activeOpacity={0.85}
         onPress={handleCheckLink}
@@ -91,6 +100,8 @@ export default function LinkCheckerCard({
         )}
       </TouchableOpacity>
 
+      {/* Share link instructions */}
+
       <TouchableOpacity
         style={styles.shareButton}
         activeOpacity={0.6}
@@ -108,7 +119,6 @@ export default function LinkCheckerCard({
           How to share a link
         </Text>
       </TouchableOpacity>
-
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import Text from "@/components/AppText";
 import { useRouter } from "expo-router";
 import AuthScreen from "@/components/AuthScreen";
 import AuthHeader from "@/components/AuthHeader";
@@ -38,7 +39,7 @@ export default function ResetPasswordScreen() {
 
     if (!resetToken) {
       setFormError(
-        "Sesi reset password tidak ditemukan. Silakan mulai kembali."
+        "Password reset session not found. Please start again."
       );
       return;
     }
@@ -80,7 +81,7 @@ export default function ResetPasswordScreen() {
       console.error("Reset password error:", err);
 
       setFormError(
-        "Terjadi kesalahan saat mengubah password. Silakan coba lagi."
+        "Something went wrong while changing the password. Please try again."
       );
     } finally {
       setLoading(false);
@@ -100,7 +101,7 @@ export default function ResetPasswordScreen() {
 
         <FormMessage
           kind="error"
-          text="Sesi reset password tidak ditemukan. Mulai lagi dari Forgot Password."
+          text="Password reset session not found. Start again from Forgot Password."
         />
 
         <PrimaryButton

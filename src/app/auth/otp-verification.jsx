@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import Text from "@/components/AppText";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import AuthScreen from "@/components/AuthScreen";
 import AuthHeader from "@/components/AuthHeader";
@@ -89,7 +90,7 @@ export default function OtpVerificationScreen() {
 
   // Menangani kegagalan verifikasi
   const handleFailure = (errorCode, message) => {
-    setError(message || "Verifikasi kode gagal.");
+    setError(message || "Code verification failed.");
 
     if (errorCode === "CODE_EXPIRED") {
       setEndAt(null);
@@ -158,7 +159,7 @@ export default function OtpVerificationScreen() {
       console.error("OTP verification error:", err);
 
       setError(
-        "Terjadi kesalahan saat verifikasi. Silakan coba lagi."
+        "Something went wrong during verification. Please try again."
       );
     } finally {
       setVerifying(false);
@@ -195,12 +196,12 @@ export default function OtpVerificationScreen() {
       // Mulai countdown baru
       startCountdown(COUNTDOWN);
 
-      setInfo("Kode baru telah dikirim ke email Anda.");
+      setInfo("A new code has been sent to your email.");
     } catch (err) {
       console.error("OTP resend error:", err);
 
       setError(
-        "Gagal mengirim ulang kode. Silakan coba lagi."
+        "Failed to resend the code. Please try again."
       );
     } finally {
       setResending(false);
@@ -240,14 +241,14 @@ export default function OtpVerificationScreen() {
       {!email && (
         <FormMessage
           kind="error"
-          text="Email tidak ditemukan. Ulangi dari halaman sebelumnya."
+          text="Email not found. Start again from the previous page."
         />
       )}
 
       {!!email && !validPurpose && (
         <FormMessage
           kind="error"
-          text="Tujuan verifikasi tidak valid. Ulangi dari halaman sebelumnya."
+          text="Invalid verification purpose. Start again from the previous page."
         />
       )}
 

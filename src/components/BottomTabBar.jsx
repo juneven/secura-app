@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import Text from "@/components/AppText";
 
 export default function BottomTabBar({
   activeTab,

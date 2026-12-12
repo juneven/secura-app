@@ -1,27 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
+import { TouchableOpacity, View } from "react-native";
 
-import {
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import Text from "@/components/AppText";
 
 import ShieldBadge from "./ShieldBadge";
 import styles from "./historyStyles";
 
-export default function HistoryCard({
-  item,
-  onPress,
-}) {
+export default function HistoryCard({ item, onPress }) {
   return (
     <TouchableOpacity
       style={styles.card}
       activeOpacity={0.7}
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={
-        `${item.url}, ${item.statusLabel}. View details`
-      }
+      accessibilityLabel={`${item.url}, ${item.statusLabel}. View details`}
     >
       <View style={styles.cardLeft}>
         <ShieldBadge status={item.status} />
@@ -37,12 +29,11 @@ export default function HistoryCard({
           <Text
             style={[
               styles.cardStatus,
-
               item.status === "avoid"
                 ? styles.textRed
                 : item.status === "careful"
-                ? styles.textOrange
-                : styles.textGreen,
+                  ? styles.textOrange
+                  : styles.textGreen,
             ]}
             numberOfLines={1}
           >

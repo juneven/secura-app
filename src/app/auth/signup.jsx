@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import Text from "@/components/AppText";
 import { useRouter } from "expo-router";
 import AuthScreen from "@/components/AuthScreen";
 import AuthHeader from "@/components/AuthHeader";
@@ -79,7 +80,7 @@ export default function SignUpScreen() {
       console.error("Sign Up error:", error);
 
       setFormError(
-        "Terjadi kesalahan saat mendaftar. Silakan coba lagi."
+        "Something went wrong while signing up. Please try again."
       );
     } finally {
       setLoading(false);

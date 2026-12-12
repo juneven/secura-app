@@ -18,6 +18,24 @@ async function endServerSession(token) {
   await authRequest("POST", "/logout", undefined, token);
 }
 
+export async function logout(token) {
+  if (!token) {
+    return {
+      ok: true,
+      data: true,
+    };
+  }
+
+  const res = await authRequest("POST", "/logout?scope=local", undefined, token);
+
+  return res.ok
+    ? {
+        ok: true,
+        data: true,
+      }
+    : res;
+}
+
 // Supabase mengirim kode verifikasi ke email
 export async function register(p) {
   const res = await authRequest("POST", "/signup", {
@@ -31,7 +49,7 @@ export async function register(p) {
   if (!res.ok) return res;
 
   if (!isRecord(res.data)) {
-    return bad("Server tidak mengonfirmasi pendaftaran. Coba lagi.");
+    return bad("The server did not confirm the registration. Please try again.");
   }
 
   // Jika sesi tersedia, Confirm Email mungkin nonaktif
@@ -40,7 +58,7 @@ export async function register(p) {
   if (token) {
     await endServerSession(token);
 
-    return bad("Verifikasi email belum aktif di Supabase (Authentication > Sign In / Providers > Email > Confirm email).");
+    return bad("Email verification is not enabled in Supabase (Authentication > Sign In / Providers > Email > Confirm email).");
   }
 
   // Identitas kosong dapat menandakan email sudah terdaftar
@@ -50,7 +68,7 @@ export async function register(p) {
       error: {
         kind: "http",
         code: "EMAIL_TAKEN",
-        message: "Email ini sudah terdaftar. Silakan login, atau pakai Forgot Password jika lupa password.",
+        message: "This email is already registered. Please sign in, or use Forgot Password if you forgot your password.",
       },
     };
   }
@@ -84,7 +102,7 @@ export async function verifyEmail(p) {
   const token = tokenOf(res.data);
 
   if (!token) {
-    return bad("Server tidak mengonfirmasi verifikasi. Coba lagi.");
+    return bad("The server did not confirm the verification. Please try again.");
   }
 
   // Akhiri sesi agar pengguna melanjutkan ke Login
@@ -112,7 +130,7 @@ export async function login(p) {
         ok: true,
         data: token,
       }
-    : bad("Respons login dari server tidak valid.");
+    : bad("The sign-in response from the server is invalid.");
 }
 
 // Meminta kode untuk reset password
@@ -147,7 +165,7 @@ export async function verifyResetCode(p) {
         ok: true,
         data: token,
       }
-    : bad("Respons verifikasi dari server tidak valid.");
+    : bad("The verification response from the server is invalid.");
 }
 
 // Mengubah password menggunakan recovery token
@@ -164,7 +182,7 @@ export async function resetPassword(p) {
   if (!res.ok) return res;
 
   if (!isRecord(res.data)) {
-    return bad("Server tidak mengonfirmasi perubahan password.");
+    return bad("The server did not confirm the password change.");
   }
 
   // Akhiri sesi setelah password diperbarui
@@ -193,4 +211,14 @@ async function callCustomApi(path, payload, parse, missing) {
 }
 
 // Menukar kode login sosial menjadi access token
-export const exchangeSocialCode = (p) => callCustomApi(ENDPOINTS.socialExchange, p, tokenOf, "Respons login sosial dari server tidak valid.");
+export const exchangeSocialCode = (p) => callCustomApi(ENDPOINTS.socialExchange, p, tokenOf, "The social sign-in response from the server is invalid.");
+export async function fetchAccountName(token) {
+  const res = await authRequest("GET", "/user", undefined, token);
+
+  if (!res.ok || !isRecord(res.data) || !isRecord(res.data.user_metadata)) return "";
+
+  const meta = res.data.user_metadata;
+  const found = [meta.username, meta.full_name, meta.name].find((n) => typeof n === "string" && n.trim());
+
+  return found ? found.trim() : "";
+}

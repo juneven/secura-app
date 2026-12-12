@@ -35,19 +35,19 @@ export async function probe(url, timeoutMs, signal, headers) {
 export function describeProbe(p, what) {
   switch (p.state) {
     case "not-configured":
-      return what === "internet" ? "belum dicek (alamat uji belum diatur)" : "belum dikonfigurasi";
+      return what === "internet" ? "not checked (probe address not set)" : "not configured";
 
     case "unchecked":
-      return "belum dicek";
+      return "not checked";
 
     case "reachable":
-      return p.ok ? `terjangkau (${p.latencyMs} ms)` : `merespons error HTTP ${p.httpStatus} (${p.latencyMs} ms)`;
+      return p.ok ? `reachable (${p.latencyMs} ms)` : `responded with HTTP error ${p.httpStatus} (${p.latencyMs} ms)`;
 
     case "unreachable":
-      return p.reason === "timeout" ? "tidak terjangkau (timeout)" : "tidak terjangkau";
+      return p.reason === "timeout" ? "unreachable (timeout)" : "unreachable";
 
     case "cancelled":
-      return "pengecekan dibatalkan";
+      return "check cancelled";
   }
 }
 

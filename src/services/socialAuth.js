@@ -1,4 +1,5 @@
 import { AUTH_BASE_URL, AUTH_CONFIG_PROBLEM } from "@/config/api";
+import { Alert } from "react-native";
 
 import { authRequest, isRecord } from "@/services/api";
 
@@ -40,21 +41,34 @@ function readParams(url) {
   return out;
 }
 
-// Login sosial menggunakan Supabase OAuth
-// Alur implicit: URL redirect berisi token
-// Jangan mencatat token atau URL hasil redirect ke log
+let cachedSettings = null;
+
+export async function prefetchAuthSettings() {
+  if (cachedSettings || !AUTH_BASE_URL) return;
+
+  const res = await authRequest("GET", "/settings");
+
+  if (res.ok) {
+    cachedSettings = res;
+  }
+}
+
 export async function signInWithProvider(provider) {
   if (!AUTH_BASE_URL) {
     return {
       status: "error",
-      message: AUTH_CONFIG_PROBLEM ?? "Supabase belum dikonfigurasi.",
+      message: AUTH_CONFIG_PROBLEM ?? "Supabase is not configured.",
     };
   }
 
-  const label = provider === "google" ? "Google" : "Apple";
+  const label = provider === "google" ? "Google" : provider;
 
   // Periksa apakah provider diaktifkan di Supabase
-  const settings = await authRequest("GET", "/settings");
+  const settings = cachedSettings ?? (await authRequest("GET", "/settings"));
+
+  if (settings.ok) {
+    cachedSettings = settings;
+  }
 
   if (!settings.ok) {
     return {
@@ -68,15 +82,16 @@ export async function signInWithProvider(provider) {
   if (external && external[provider] !== true) {
     return {
       status: "error",
-      message: `Login ${label} belum diaktifkan di Supabase ` + `(Authentication > Sign In / Providers > ${label}).`,
+      message: `${label} sign-in is not enabled in Supabase ` + `(Authentication > Sign In / Providers > ${label}).`,
     };
   }
 
   // Membuat URL callback untuk kembali ke aplikasi
-  const redirectUrl = Linking.createURL("auth-callback");
+  const redirectUrl = Linking.createURL("auth/auth-callback");
 
   if (__DEV__) {
-    console.log("Redirect URL untuk Supabase:", redirectUrl);
+    console.log("Redirect URL for Supabase:", redirectUrl);
+    Alert.alert("Redirect URL", redirectUrl);
   }
 
   // URL awal autentikasi Supabase
@@ -85,6 +100,7 @@ export async function signInWithProvider(provider) {
   try {
     // Membuka halaman login Google atau Apple
     const result = await WebBrowser.openAuthSessionAsync(startUrl, redirectUrl);
+        if (__DEV__) Alert.alert("Auth result", result.type);
 
     if (result.type !== "success") {
       return {
@@ -98,7 +114,7 @@ export async function signInWithProvider(provider) {
     if (params.error || params.error_code) {
       return {
         status: "error",
-        message: `Login ${label} ditolak atau gagal diproses. ` + "Coba lagi.",
+        message: `${label} sign-in was denied or failed. ` + "Please try again.",
       };
     }
 
@@ -108,7 +124,7 @@ export async function signInWithProvider(provider) {
     if (!accessToken) {
       return {
         status: "error",
-        message: `Supabase tidak mengembalikan token login ${label}.`,
+        message: `Supabase did not return a ${label} sign-in token.`,
       };
     }
 
@@ -118,18 +134,22 @@ export async function signInWithProvider(provider) {
     if (!user.ok || !isRecord(user.data)) {
       return {
         status: "error",
-        message: "Server tidak dapat memverifikasi login. Coba lagi.",
+        message: "The server could not verify the sign-in. Please try again.",
       };
     }
 
     return {
       status: "success",
       accessToken,
+      email: typeof user.data.email === "string" ? user.data.email.trim() : "",
+      name: isRecord(user.data.user_metadata)
+        ? [user.data.user_metadata.full_name, user.data.user_metadata.name].find((n) => typeof n === "string" && n.trim())?.trim() ?? ""
+        : "",
     };
   } catch {
     return {
       status: "error",
-      message: "Tidak dapat membuka halaman login. Coba lagi.",
+      message: "Cannot open the sign-in page. Please try again.",
     };
   }
 }

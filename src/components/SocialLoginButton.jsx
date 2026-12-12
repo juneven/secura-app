@@ -1,9 +1,11 @@
 import { Colors } from "@/constants/colors";
+import { setProfile } from "@/services/profile";
 import { session } from "@/services/session";
-import { signInWithProvider } from "@/services/socialAuth";
+import { prefetchAuthSettings, signInWithProvider } from "@/services/socialAuth";
 import { Ionicons } from "@expo/vector-icons";
-import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Text from "@/components/AppText";
 import FormMessage from "./FormMessage";
 import PrimaryButton from "./PrimaryButton";
 
@@ -11,6 +13,10 @@ import PrimaryButton from "./PrimaryButton";
 export default function SocialLoginButton({ onAuthenticated, disabled = false}) {
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState(undefined);
+
+  useEffect(() => {
+    prefetchAuthSettings();
+  }, []);
 
   // Menjalankan autentikasi sosial
   const run = async (provider) => {
@@ -26,6 +32,8 @@ export default function SocialLoginButton({ onAuthenticated, disabled = false}) 
         // Simpan access token setelah autentikasi berhasil
         await session.setAccessToken(result.accessToken);
 
+        setProfile({ email: result.email, ...(result.name ? { name: result.name } : {}) });
+
         // Beri tahu halaman induk bahwa autentikasi berhasil
         onAuthenticated?.();
       } else if (result.status === "error") {
@@ -39,7 +47,7 @@ export default function SocialLoginButton({ onAuthenticated, disabled = false}) 
       console.error("Social login error:", err);
 
       setError(
-        "Terjadi kesalahan saat login. Silakan coba lagi."
+        "Something went wrong while signing in. Please try again."
       );
     } finally {
       setBusy(null);
@@ -68,17 +76,6 @@ export default function SocialLoginButton({ onAuthenticated, disabled = false}) 
         onPress={() => run("google")}
         style={[styles.btn, styles.googleBtn]}
         textStyle={styles.googleText}
-      />
-
-      <PrimaryButton
-        title="Sign in with Apple"
-        variant="solid"
-        leftIcon={<Ionicons name="logo-apple" size={20} color="#FFFFFF" />}
-        loading={busy === "apple"}
-        disabled={disabled || busy !== null}
-        onPress={() => run("apple")}
-        style={[styles.btn, styles.appleBtn]}
-        textStyle={styles.appleText}
       />
     </View>
   );
@@ -122,19 +119,5 @@ const styles = StyleSheet.create({
     color: "#1F1F1F",
     fontSize: 15,
     fontWeight: "500",
-  },
-
-  appleBtn: {
-    backgroundColor: "#000000",
-    borderColor: "#000000",
-    borderWidth: 1,
-    shadowOpacity: 0,
-    elevation: 0,
-  },
-
-  appleText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "600",
   },
 });

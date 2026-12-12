@@ -1,5 +1,6 @@
 import { Colors } from "@/constants/colors";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "@/components/AppText";
 
 export default function FormMessage({ kind, text }) {
   // Tidak menampilkan apa pun jika pesan kosong

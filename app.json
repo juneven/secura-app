@@ -17,7 +17,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.secura.app"
     },
     "web": {
       "output": "server",
@@ -38,6 +39,18 @@
         {
           "cameraPermission": "Allow Secura to access your camera to scan QR codes.",
           "recordAudioAndroid": false
+        }
+      ],
+      "expo-image",
+      "expo-status-bar",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#4E8DF8",
+          "sounds": [
+            "./assets/sounds/danger_alert.wav"
+          ]
         }
       ]
     ],

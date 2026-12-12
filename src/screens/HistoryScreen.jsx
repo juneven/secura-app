@@ -1,14 +1,13 @@
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+
+import Text from "@/components/AppText";
 
 import HistoryFilters from "./history/HistoryFilters";
 import HistoryGroup from "./history/HistoryGroup";
 import styles from "./history/historyStyles";
 
-import {
-  formatRelativeTime,
-  isToday,
-} from "./HomeScreen";
+import { formatRelativeTime, isToday } from "./HomeScreen";
 
 export default function HistoryScreen({
   history = [],
@@ -17,25 +16,16 @@ export default function HistoryScreen({
   const [filter, setFilter] = useState("all");
 
   // Convert history records into display items.
-
   const items = history.map((record) => ({
     id: record.id,
-
     url: record.hostname,
-
     status: record.status,
-
     statusLabel: record.statusLabel,
-
     time: formatRelativeTime(record.checkedAt),
-
-    dateGroup: isToday(record.checkedAt)
-      ? "today"
-      : "past",
+    dateGroup: isToday(record.checkedAt) ? "today" : "past",
   }));
 
   // Filter history according to selected status.
-
   const filteredItems = items.filter((item) => {
     if (filter === "safe") {
       return item.status === "safe";
@@ -52,7 +42,6 @@ export default function HistoryScreen({
   });
 
   // Group history by date.
-
   const todayList = filteredItems.filter(
     (item) => item.dateGroup === "today"
   );
@@ -62,7 +51,6 @@ export default function HistoryScreen({
   );
 
   // Open the complete scan record.
-
   const handleOpenItem = (id) => {
     const record = history.find(
       (item) => item.id === id
@@ -79,14 +67,18 @@ export default function HistoryScreen({
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <Text style={styles.title}>
-        History
-      </Text>
+      {/* Screen title */}
+
+      <Text style={styles.title}>History</Text>
+
+      {/* History filters */}
 
       <HistoryFilters
         filter={filter}
         setFilter={setFilter}
       />
+
+      {/* Empty state or history list */}
 
       {filteredItems.length === 0 ? (
         <View style={local.empty}>
@@ -98,7 +90,7 @@ export default function HistoryScreen({
 
           <Text style={local.emptyText}>
             {history.length === 0
-              ? "Links you check on the Home screen will appear here."
+              ? "Your saved link checks will appear here."
               : "Try a different filter."}
           </Text>
         </View>
@@ -122,13 +114,6 @@ export default function HistoryScreen({
 }
 
 const local = StyleSheet.create({
-  note: {
-    fontSize: 12,
-    color: "#5B6B86",
-    marginTop: -8,
-    marginBottom: 14,
-  },
-
   empty: {
     backgroundColor: "#FFFFFF",
     borderRadius: 18,

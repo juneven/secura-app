@@ -1,10 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
+import { ActivityIndicator, View } from "react-native";
 
-import {
-  ActivityIndicator,
-  Text,
-  View,
-} from "react-native";
+import Text from "@/components/AppText";
 
 import styles from "./homeStyles";
 
@@ -48,14 +45,13 @@ const SCAN_STATES = {
 export default function ProtectionBanner({
   scanState = "idle",
 }) {
-  const state =
-    SCAN_STATES[scanState] ??
-    SCAN_STATES.idle;
+  const state = SCAN_STATES[scanState] ?? SCAN_STATES.idle;
 
   return (
     <View style={styles.protectedCard}>
-      <View style={styles.protectedIconContainer}>
+      {/* Dynamic scan indicator */}
 
+      <View style={styles.protectedIconContainer}>
         {state.loading ? (
           <ActivityIndicator
             size="small"
@@ -68,11 +64,11 @@ export default function ProtectionBanner({
             color={state.color}
           />
         )}
-
       </View>
 
-      <View style={styles.protectedTextContainer}>
+      {/* Scan status information */}
 
+      <View style={styles.protectedTextContainer}>
         <Text
           style={[
             styles.protectedTitle,
@@ -85,7 +81,6 @@ export default function ProtectionBanner({
         <Text style={styles.protectedSubtitle}>
           {state.subtitle}
         </Text>
-
       </View>
     </View>
   );

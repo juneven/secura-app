@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Text from "@/components/AppText";
 
 import AppIcon, { hasAsset } from "@/components/AppIcon";
 import IllustrationPlaceholder from "@/components/IllustrationPlaceholder";
@@ -59,22 +60,18 @@ export default function LoadingScreen({ task, onDone }) {
       }
 
       if (outcome?.status === "ready") {
-        // Startup berhasil, masuk Main App
         doneRef.current();
       } else if (outcome?.status === "blocked") {
-        // Startup terhalang masalah tertentu
         setView({
           kind: "blocked",
-          message: outcome.message || "Pemeriksaan aplikasi belum berhasil.",
+          message: outcome.message || "The app check was not successful.",
         });
       } else {
-        // Respons startup tidak dikenali
         setView({
           kind: "failed",
         });
       }
     } catch (error) {
-      // Abaikan error akibat pembatalan
       if (id !== runId.current || controller.signal.aborted) {
         return;
       }
@@ -126,7 +123,7 @@ export default function LoadingScreen({ task, onDone }) {
         ) : view.kind === "blocked" ? (
           <LoadingIndicator state="error" tone="light" message={view.message} onRetry={start} />
         ) : (
-          <LoadingIndicator state="error" tone="light" message="Gagal memulai aplikasi." onRetry={start} />
+          <LoadingIndicator state="error" tone="light" message="Failed to start the app." onRetry={start} />
         )}
       </View>
 

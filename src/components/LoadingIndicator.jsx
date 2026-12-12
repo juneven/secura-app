@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, View } from "react-native";
+import Text from "@/components/AppText";
 
 import { Colors } from "@/constants/colors";
 import PrimaryButton from "./PrimaryButton";
 
 const DEFAULT_MESSAGE = {
   loading: "Loading...",
-  slow: "Koneksi lambat, mohon tunggu...",
-  error: "Gagal memuat.",
+  slow: "Slow connection, please wait...",
+  error: "Failed to load.",
   success: "",
 };
 
@@ -112,7 +113,7 @@ export default function LoadingIndicator({ state, message, onRetry, progress, to
 
       {text ? <Text style={[styles.text, { color }]}>{text}</Text> : null}
 
-      {state === "error" && onRetry ? <PrimaryButton title="Coba Lagi" onPress={onRetry} style={styles.retry} /> : null}
+      {state === "error" && onRetry ? <PrimaryButton title="Try Again" onPress={onRetry} style={styles.retry} /> : null}
 
       {state === "error" && secondaryAction ? (
         <Pressable onPress={secondaryAction.onPress} hitSlop={10} accessibilityRole="button" style={styles.secondary}>

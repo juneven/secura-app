@@ -32,7 +32,7 @@ export async function runStartup(signal) {
 
     return {
       status: "blocked",
-      message: `Server SECURA merespons dengan error ` + `(HTTP ${server.httpStatus}).`,
+      message: `The SECURA server responded with an error ` + `(HTTP ${server.httpStatus}).`,
     };
   }
 
@@ -41,20 +41,20 @@ export async function runStartup(signal) {
     if (internet.state === "unreachable") {
       return {
         status: "blocked",
-        message: "Tidak ada akses internet.",
+        message: "No internet access.",
       };
     }
 
     if (internet.state === "reachable") {
       return {
         status: "blocked",
-        message: "Internet tersedia, tetapi server SECURA tidak dapat dijangkau.",
+        message: "Internet is available, but the SECURA server cannot be reached.",
       };
     }
 
     return {
       status: "blocked",
-      message: "Server SECURA tidak dapat dijangkau (penyebabnya belum bisa dipastikan).",
+      message: "The SECURA server cannot be reached (the cause cannot be determined yet).",
     };
   }
 
@@ -62,7 +62,7 @@ export async function runStartup(signal) {
   if (internet.state === "unreachable") {
     return {
       status: "blocked",
-      message: "Tidak ada akses internet.",
+      message: "No internet access.",
     };
   }
 

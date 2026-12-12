@@ -1,16 +1,16 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+
+import Text from "@/components/AppText";
 
 import HistoryCard from "./HistoryCard";
 import styles from "./historyStyles";
 
 export default function HistoryGroup({
   title,
-  items,
+  items = [],
   onOpenItem,
 }) {
-  if (items.length === 0) {
-    return null;
-  }
+  if (items.length === 0) return null;
 
   return (
     <View style={styles.group}>

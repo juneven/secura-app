@@ -7,12 +7,15 @@ import PrimaryButton from "@/components/PrimaryButton";
 import SocialLoginButton from "@/components/SocialLoginButton";
 import { Colors } from "@/constants/colors";
 import { login } from "@/services/auth";
+import { fetchAccountName } from "@/services/auth";
 import { setConnectivityReport, useConnectivityReport } from "@/services/connectivity";
+import { setProfile } from "@/services/profile";
 import { session, showLoggedInNotice } from "@/services/session";
 import { validateEmail } from "@/utils/validation";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
+import Text from "@/components/AppText";
 
 const PRIMARY_BLUE_CONTRAST = "#1668C4";
 
@@ -68,7 +71,7 @@ export default function LoginScreen() {
 
     setErrors((prev) => ({
       ...prev,
-      password: text ? undefined : "Password wajib diisi",
+      password: text ? undefined : "Password is required",
     }));
   };
 
@@ -84,7 +87,7 @@ export default function LoginScreen() {
 
     const e = {
       email: validateEmail(email),
-      password: password ? undefined : "Password wajib diisi",
+      password: password ? undefined : "Password is required",
     };
 
     setErrors(e);
@@ -109,7 +112,7 @@ export default function LoginScreen() {
         internet: { state: "unreachable", reason: "network" },
         checkedAt: Date.now(),
       });
-      setFormError("Tidak ada koneksi internet. Periksa koneksi Anda lalu coba lagi.");
+      setFormError("No internet connection. Check your connection and try again.");
       return;
     }
 
@@ -123,6 +126,12 @@ export default function LoginScreen() {
 
       if (result.ok) {
         session.setAccessToken(result.data);
+        setProfile({ email: email.trim() });
+
+        const accountName = await fetchAccountName(result.data);
+
+        if (accountName) setProfile({ name: accountName });
+
         showLoggedInNotice();
         router.replace("/loading");
         return;
@@ -142,7 +151,7 @@ export default function LoginScreen() {
       );
     } catch (error) {
       setFormError(
-        "Terjadi kesalahan saat sign in. Silakan coba lagi."
+        "Something went wrong while signing in. Please try again."
       );
       console.error("Login error:", error);
     } finally {
@@ -178,7 +187,7 @@ return (
       {verified === "1" && (
         <FormMessage
           kind="success"
-          text="Email berhasil diverifikasi. Silakan sign in."
+          text="Email verified successfully. Please sign in."
         />
       )}
 
@@ -239,7 +248,7 @@ return (
           style={styles.verify}
         >
           <Text style={styles.linkBold}>
-            Verifikasi email sekarang
+            Verify email now
           </Text>
         </Pressable>
       )}

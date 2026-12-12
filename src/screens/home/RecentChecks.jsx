@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import Text from "@/components/AppText";
 import ShieldBadge from "../history/ShieldBadge";
 import styles from "./homeStyles";
 

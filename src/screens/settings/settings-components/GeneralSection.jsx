@@ -1,4 +1,5 @@
-import { Switch, Text, TouchableOpacity, View } from "react-native";
+import { Switch, TouchableOpacity, View } from "react-native";
+import Text from "@/components/AppText";
 import styles from "./settingsStyles";
 
 export default function GeneralSection({

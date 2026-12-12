@@ -1,3 +1,4 @@
+import "./classNamePin";
 import { StyleSheet } from "react-native";
 
 const NAVY = "#0F1B33";

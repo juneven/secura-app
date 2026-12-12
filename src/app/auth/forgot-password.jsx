@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import Text from "@/components/AppText";
 import { useRouter } from "expo-router";
 import AuthScreen from "@/components/AuthScreen";
 import AuthHeader from "@/components/AuthHeader";
@@ -54,7 +55,7 @@ export default function ForgotPasswordScreen() {
       console.error("Forgot password error:", err);
 
       setFormError(
-        "Terjadi kesalahan saat mengirim kode. Silakan coba lagi."
+        "Something went wrong while sending the code. Please try again."
       );
     } finally {
       setLoading(false);

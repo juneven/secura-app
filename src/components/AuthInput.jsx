@@ -1,13 +1,16 @@
 import { useState } from "react";
 import {
+  Platform,
   Pressable,
   StyleSheet,
-  Text,
   TextInput,
   View,
 } from "react-native";
 
+import Text, { scaleTextStyle } from "@/components/AppText";
+import { useSettings } from "@/services/settings";
 import { Colors } from "@/constants/colors";
+
 import FieldIcon from "./FieldIcon";
 
 export default function AuthInput({
@@ -23,14 +26,22 @@ export default function AuthInput({
   onBlur,
   ...rest
 }) {
-  // Input State
+  // Input state
   const [hidden, setHidden] = useState(true);
   const [focused, setFocused] = useState(false);
 
-  const hasValue = typeof value === "string" && value.length > 0;
+  // User settings
+  const { largeText } = useSettings();
+
+  // Input conditions
+  const hasValue =
+    typeof value === "string" && value.length > 0;
+
   const hasError = Boolean(error) || forceError;
 
-  // Menentukan warna ikon berdasarkan kondisi input
+  const isEmail = keyboardType === "email-address";
+
+  // Icon color based on input condition
   const iconColor = hasError
     ? Colors.error
     : focused
@@ -39,23 +50,41 @@ export default function AuthInput({
         ? Colors.textPrimary
         : Colors.textSecondary;
 
-  // Menampilkan atau menyembunyikan password
+  // Toggle password visibility
   const togglePassword = () => {
     setHidden((prev) => !prev);
   };
 
   return (
     <View style={[styles.wrap, containerStyle]}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {/* Input label */}
+
+      {label ? (
+        <Text style={styles.label}>{label}</Text>
+      ) : null}
+
+      {/* Input field */}
 
       <View
         style={[
           styles.field,
-          hasValue && !focused && !hasError && styles.filled,
+
+          hasValue &&
+            !focused &&
+            !hasError &&
+            styles.filled,
+
           focused && styles.focused,
+
+          isEmail &&
+            focused &&
+            styles.emailFocused,
+
           hasError && styles.errorBorder,
         ]}
       >
+        {/* Left icon */}
+
         {leftIcon && (
           <FieldIcon
             name={leftIcon}
@@ -63,24 +92,36 @@ export default function AuthInput({
           />
         )}
 
+        {/* Text input */}
+
         <TextInput
           {...rest}
           value={value}
-          style={styles.input}
+          style={scaleTextStyle(
+            [
+              styles.input,
+              isEmail &&
+                Platform.OS === "web" &&
+                styles.noOutline,
+            ],
+            largeText
+          )}
           placeholderTextColor={Colors.textSecondary}
           secureTextEntry={isPassword && hidden}
           keyboardType={keyboardType}
           autoCapitalize="none"
           autoCorrect={false}
-          onFocus={(e) => {
+          onFocus={(event) => {
             setFocused(true);
-            onFocus?.(e);
+            onFocus?.(event);
           }}
-          onBlur={(e) => {
+          onBlur={(event) => {
             setFocused(false);
-            onBlur?.(e);
+            onBlur?.(event);
           }}
         />
+
+        {/* Password visibility */}
 
         {isPassword && (
           <Pressable
@@ -89,8 +130,8 @@ export default function AuthInput({
             accessibilityRole="button"
             accessibilityLabel={
               hidden
-                ? "Tampilkan password"
-                : "Sembunyikan password"
+                ? "Show password"
+                : "Hide password"
             }
           >
             <Text style={styles.toggle}>
@@ -99,6 +140,8 @@ export default function AuthInput({
           </Pressable>
         )}
       </View>
+
+      {/* Validation error */}
 
       {error ? (
         <Text style={styles.error}>
@@ -143,6 +186,10 @@ const styles = StyleSheet.create({
     borderColor: Colors.primary,
   },
 
+  emailFocused: {
+    borderColor: "transparent",
+  },
+
   errorBorder: {
     borderColor: Colors.error,
   },
@@ -152,6 +199,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: Colors.textPrimary,
     paddingVertical: 12,
+  },
+
+  noOutline: {
+    outlineStyle: "none",
   },
 
   toggle: {

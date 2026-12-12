@@ -15,6 +15,8 @@ export const session = {
   // Memeriksa apakah access token tersedia
   hasSession: () => accessToken !== null,
 
+  getAccessToken: () => accessToken,
+
   // Menghapus sesi login
   clear() {
     accessToken = null;
@@ -49,5 +51,5 @@ export const session = {
 
 // Notifikasi setelah server mengonfirmasi login
 export function showLoggedInNotice() {
-  Alert.alert("Login berhasil", "Selamat datang di Secura!");
+  Alert.alert("Signed in", "Welcome to Secura!");
 }

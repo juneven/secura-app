@@ -43,7 +43,7 @@ function classify(e, timedOut) {
   if (timedOut) {
     return {
       kind: "timeout",
-      message: "Permintaan terlalu lama. Coba lagi.",
+      message: "The request took too long. Please try again.",
     };
   }
 
@@ -51,20 +51,20 @@ function classify(e, timedOut) {
     return {
       kind: "http",
       status: e.status,
-      message: `Server mengembalikan error (HTTP ${e.status}).`,
+      message: `The server returned an error (HTTP ${e.status}).`,
     };
   }
 
   if (e instanceof NetworkError) {
     return {
       kind: "network",
-      message: "Tidak dapat terhubung ke server. Periksa koneksi internet Anda.",
+      message: "Cannot connect to the server. Check your internet connection.",
     };
   }
 
   return {
     kind: "unknown",
-    message: "Terjadi kesalahan tak terduga.",
+    message: "An unexpected error occurred.",
   };
 }
 

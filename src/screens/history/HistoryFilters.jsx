@@ -1,4 +1,5 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
+import Text from "@/components/AppText";
 import styles from "./historyStyles";
 
 export default function HistoryFilters({ filter, setFilter }) {
