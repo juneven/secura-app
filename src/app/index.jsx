@@ -54,7 +54,7 @@ export default function Index() {
         <View style={styles.introContainer}>
           <View style={styles.topSpacer} />
           <View style={styles.introCenterSection}>
-            <Image source={require("../../assets/images/intro-logo.png")} style={styles.introLogo} resizeMode="contain" />
+            <Image source={require("../../assets/images/intro-logo2.png")} style={styles.introLogo} resizeMode="contain" />
             <Text style={styles.introSlogan}>Recognize, Check, Protect.</Text>
             <View style={styles.progressBarTrack}>
               <Animated.View style={[styles.progressBarFill, { width: progressWidth }]} />
