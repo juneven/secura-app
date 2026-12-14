@@ -1,10 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  Alert,
-  Platform,
-  ScrollView,
-  TouchableOpacity,
-} from "react-native";
+import { Alert, Platform, ScrollView, TouchableOpacity } from "react-native";
 
 import Text from "@/components/AppText";
 
@@ -15,46 +10,30 @@ import ProtectionBanner from "./home/ProtectionBanner";
 import RecentChecks from "./home/RecentChecks";
 
 // Services
-import { analyzeLink } from "../services/linkAnalysisService";
 import { handleScanAlert } from "../services/alerts";
+import { analyzeLink } from "../services/linkAnalysisService";
 
 import styles from "./home/homeStyles";
 
 const MAX_RECENT = 3;
 
-const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr",
-  "May", "Jun", "Jul", "Aug",
-  "Sep", "Oct", "Nov", "Dec",
-];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 const pad = (n) => String(n).padStart(2, "0");
-
-// ======================================
-// SCAN RECORD UTILITIES
-// ======================================
 
 export function getHostname(raw) {
   const text = String(raw).trim();
 
-  const match = text.match(
-    /^https?:\/\/(\[[^\]]+\]|[^:/?#]+)/i
-  );
+  const match = text.match(/^https?:\/\/(\[[^\]]+\]|[^:/?#]+)/i);
 
   return match ? match[1].toLowerCase() : text;
 }
 
-export function createScanRecord(
-  rawUrl,
-  result,
-  source = "manual"
-) {
+export function createScanRecord(rawUrl, result, source = "manual") {
   const url = String(rawUrl).trim();
 
   return {
-    id: `${Date.now()}-${Math.random()
-      .toString(36)
-      .slice(2, 10)}`,
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
 
     url,
     hostname: getHostname(url),
@@ -80,15 +59,8 @@ export function createScanRecord(
   };
 }
 
-// ======================================
-// DATE AND TIME UTILITIES
-// ======================================
-
 export function formatRelativeTime(timestamp) {
-  const seconds = Math.max(
-    0,
-    Math.floor((Date.now() - timestamp) / 1000)
-  );
+  const seconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
 
   if (seconds < 60) return "Just now";
 
@@ -106,23 +78,12 @@ export function formatRelativeTime(timestamp) {
 export function formatTimestamp(timestamp) {
   const d = new Date(timestamp);
 
-  return `${pad(d.getDate())} ${
-    MONTHS[d.getMonth()]
-  } ${d.getFullYear()}, ${pad(
-    d.getHours()
-  )}:${pad(d.getMinutes())}`;
+  return `${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 export function isToday(timestamp) {
-  return (
-    new Date(timestamp).toDateString() ===
-    new Date().toDateString()
-  );
+  return new Date(timestamp).toDateString() === new Date().toDateString();
 }
-
-// ======================================
-// CROSS-PLATFORM NOTIFICATION
-// ======================================
 
 export function notify(title, message) {
   if (Platform.OS === "web") {
@@ -134,33 +95,87 @@ export function notify(title, message) {
   }
 }
 
-// ======================================
-// HOME SCREEN
-// ======================================
+function getCheckErrorDialog(error) {
+  const message = String(error?.message ?? "");
+  const normalized = message.toLowerCase();
 
-export default function HomeScreen({
-  history = [],
-  onAddScan,
-  onViewAll,
-  onOpenScan,
-  onOpenQRScanner,
-  qrScanCompleted = false,
-  onConsumeQRCompletion,
-}) {
+  // Security service configuration error
+  if (normalized.includes("not configured") || normalized.includes("configuration")) {
+    return {
+      tone: "error",
+      title: "Security service unavailable",
+      message: "The security service is not ready right now. Please try again later.",
+    };
+  }
+
+  // Request timeout
+  if (error?.kind === "timeout" || normalized.includes("too long") || normalized.includes("timed out") || normalized.includes("timeout")) {
+    return {
+      tone: "warning",
+      title: "Check timed out",
+      message: "We couldn’t complete the security check in time. Please try again in a moment.",
+    };
+  }
+
+  // Network connection error
+  if (error?.kind === "network" || normalized.includes("network") || normalized.includes("connection") || normalized.includes("cannot be reached") || normalized.includes("could not reach") || normalized.includes("unable to reach")) {
+    return {
+      tone: "warning",
+      title: "Connection unavailable",
+      message: "Secura couldn’t connect to the security service. Check your internet connection and try again.",
+    };
+  }
+
+  // Invalid URL
+  if (normalized.includes("invalid") || normalized.includes("valid url") || normalized.includes("valid link") || normalized.includes("http://") || normalized.includes("https://")) {
+    return {
+      tone: "info",
+      title: "Invalid link",
+      message: "Please enter a valid website link that starts with http:// or https://.",
+    };
+  }
+
+  // Server busy
+  if (normalized.includes("busy") || normalized.includes("too many requests")) {
+    return {
+      tone: "warning",
+      title: "Security service is busy",
+      message: "The security service is handling many requests. Please wait a moment and try again.",
+    };
+  }
+
+  // Default error
+  return {
+    tone: "error",
+    title: "Security check unavailable",
+    message: "Secura couldn’t complete your security check right now. Please try again shortly.",
+  };
+}
+
+export default function HomeScreen({ history = [], onAddScan, onViewAll, onOpenScan, onOpenQRScanner, qrScanCompleted = false, onConsumeQRCompletion, onShowDialog }) {
   // Application state
   const [linkInput, setLinkInput] = useState("");
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
 
-  const [scanState, setScanState] = useState(
-    qrScanCompleted ? "completed" : "idle"
-  );
+  const [scanState, setScanState] = useState(qrScanCompleted ? "completed" : "idle");
 
   const requestRef = useRef(null);
 
-  // ======================================
-  // QR SCAN COMPLETION
-  // ======================================
+  const showMessage = ({ tone = "info", title, message, buttonText = "Got it" }) => {
+    if (typeof onShowDialog === "function") {
+      onShowDialog({
+        tone,
+        title,
+        message,
+        buttonText,
+      });
+
+      return;
+    }
+
+    notify(title, message);
+  };
 
   useEffect(() => {
     if (qrScanCompleted) {
@@ -170,10 +185,6 @@ export default function HomeScreen({
     }
   }, [qrScanCompleted, onConsumeQRCompletion]);
 
-  // ======================================
-  // REQUEST CLEANUP
-  // ======================================
-
   useEffect(() => {
     return () => {
       requestRef.current?.abort();
@@ -181,19 +192,17 @@ export default function HomeScreen({
     };
   }, []);
 
-  // ======================================
-  // MANUAL LINK CHECK
-  // ======================================
-
   const handleCheckLink = async () => {
     // Prevent duplicate requests.
     if (requestRef.current) return;
 
     if (!linkInput.trim()) {
-      notify(
-        "Link Required",
-        "Please enter or paste a link first."
-      );
+      showMessage({
+        tone: "info",
+        title: "Enter a link",
+        message: "Paste or type the website link you want to check before continuing.",
+        buttonText: "Got it",
+      });
 
       return;
     }
@@ -229,11 +238,7 @@ export default function HomeScreen({
       }
 
       // Create standardized scan record.
-      const record = createScanRecord(
-        url,
-        result,
-        "manual"
-      );
+      const record = createScanRecord(url, result, "manual");
 
       // Save record to shared History.
       onAddScan?.(record);
@@ -255,7 +260,6 @@ export default function HomeScreen({
 
       // Stay on Home Screen.
       // Scan Detail is opened through Recent Checks.
-
     } catch (error) {
       if (controller.signal.aborted) {
         return;
@@ -263,11 +267,7 @@ export default function HomeScreen({
 
       setScanState("error");
 
-      notify(
-        "Check Failed",
-        error?.message ||
-          "Unable to complete the security check."
-      );
+      showMessage(getCheckErrorDialog(error));
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
@@ -279,27 +279,17 @@ export default function HomeScreen({
     }
   };
 
-  // ======================================
-  // SHARE LINK HELP
-  // ======================================
-
   const handleShareHelp = () => {
-    notify(
-      "How to share a link",
-      "1. In another app, long-press the link and choose Copy.\n" +
-        '2. Open Secura and paste the link in the "Paste a link here" field.\n' +
-        "3. Tap Check Link."
-    );
+    showMessage({
+      tone: "info",
+      title: "How to share a link",
+      message: "1. Copy a link from another app.\n\n" + "2. Open Secura and paste the link.\n\n" + "3. Tap Check Link to get started.",
+      buttonText: "Got it",
+    });
   };
 
-  // ======================================
-  // OPEN RECENT CHECK
-  // ======================================
-
   const handleOpenItem = (id) => {
-    const record = history.find(
-      (item) => item.id === id
-    );
+    const record = history.find((item) => item.id === id);
 
     if (record) {
       onOpenScan?.(record);
@@ -320,37 +310,24 @@ export default function HomeScreen({
   // RECENT CHECKS
   // ======================================
 
-  const recentItems = history
-    .slice(0, MAX_RECENT)
-    .map((record) => ({
-      ...record,
-      timeLabel: formatRelativeTime(record.checkedAt),
-    }));
+  const recentItems = history.slice(0, MAX_RECENT).map((record) => ({
+    ...record,
+    timeLabel: formatRelativeTime(record.checkedAt),
+  }));
 
   // ======================================
   // SCREEN RENDERING
   // ======================================
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-    >
+    <ScrollView style={styles.container} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
       {/* Home header */}
 
       <HomeHeader />
 
       {/* Manual URL checker */}
 
-      <LinkCheckerCard
-        linkInput={linkInput}
-        setLinkInput={setLinkInput}
-        handleCheckLink={handleCheckLink}
-        handleShareHelp={handleShareHelp}
-        isAnalyzing={isAnalyzing}
-      />
+      <LinkCheckerCard linkInput={linkInput} setLinkInput={setLinkInput} handleCheckLink={handleCheckLink} handleShareHelp={handleShareHelp} isAnalyzing={isAnalyzing} />
 
       {/* QR Code Scanner */}
 
@@ -385,17 +362,11 @@ export default function HomeScreen({
 
       {/* Dynamic protection status */}
 
-      <ProtectionBanner
-        scanState={scanState}
-      />
+      <ProtectionBanner scanState={scanState} />
 
       {/* Latest three security checks */}
 
-      <RecentChecks
-        recentItems={recentItems}
-        onViewAll={onViewAll}
-        onOpenItem={handleOpenItem}
-      />
+      <RecentChecks recentItems={recentItems} onViewAll={onViewAll} onOpenItem={handleOpenItem} />
     </ScrollView>
   );
 }
