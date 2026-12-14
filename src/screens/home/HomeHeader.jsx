@@ -6,7 +6,7 @@ export default function HomeHeader() {
     <View style={styles.header}>
       <View style={styles.logoFrame}>
         <Image
-          source={require("../../../assets/images/secura-logo.png")}
+          source={require("../../../assets/images/secura-logo2.png")}
           style={styles.logoImage}
           resizeMode="contain"
         />
