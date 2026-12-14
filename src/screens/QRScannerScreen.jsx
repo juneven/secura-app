@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 
-import { ActivityIndicator, Animated, Easing, Linking, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, Animated, Easing, Linking, Platform, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from "react-native";
 
-import { CameraView, useCameraPermissions } from "expo-camera";
+import { Camera, CameraView, useCameraPermissions } from "expo-camera";
+
+import * as ImagePicker from "expo-image-picker";
 
 import { analyzeLink } from "../services/linkAnalysisService";
 
@@ -14,7 +16,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 const PRIMARY_COLOR = "#5B8DEF";
 
-export default function QRScannerScreen({ onBack, onScanComplete }) {
+export default function QRScannerScreen({ onBack, onScanComplete, onShowDialog }) {
   const [permission, requestPermission] = useCameraPermissions();
 
   const [torchEnabled, setTorchEnabled] = useState(false);
@@ -34,6 +36,17 @@ export default function QRScannerScreen({ onBack, onScanComplete }) {
   const [analysisError, setAnalysisError] = useState(null);
 
   const analysisRequestRef = useRef(null);
+
+  const [isPickingImage, setIsPickingImage] = useState(false);
+
+  const showGalleryAlert = (tone, title, message) => {
+    if (onShowDialog) {
+      onShowDialog({ tone, title, message });
+      return;
+    }
+
+    Alert.alert(title, message);
+  };
 
   useEffect(() => {
     return () => {
@@ -160,6 +173,102 @@ export default function QRScannerScreen({ onBack, onScanComplete }) {
     }
   };
 
+  const scanImageOnWeb = async (imageUri) => {
+    if (typeof window === "undefined" || !("BarcodeDetector" in window)) {
+      throw new Error("WEB_UNSUPPORTED");
+    }
+
+    if (typeof window.BarcodeDetector.getSupportedFormats === "function") {
+      const supported = await window.BarcodeDetector.getSupportedFormats();
+      if (!supported.includes("qr_code")) {
+        throw new Error("WEB_UNSUPPORTED");
+      }
+    }
+
+    const img = await new Promise((resolve, reject) => {
+      const image = new window.Image();
+      image.onload = () => resolve(image);
+      image.onerror = reject;
+      image.src = imageUri;
+    });
+
+    const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+    const codes = await detector.detect(img);
+    return codes.map((code) => ({ data: code.rawValue }));
+  };
+
+  const handlePickFromGallery = async () => {
+    if (isPickingImage || isAnalyzing || scanLock.current) {
+      return;
+    }
+
+    setIsPickingImage(true);
+
+    try {
+      if (Platform.OS !== "web") {
+        const mediaPermission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+        if (!mediaPermission.granted) {
+          showGalleryAlert(
+            "warning",
+            "Gallery Access Required",
+            mediaPermission.canAskAgain === false
+              ? "Please allow photo library access in your device settings to scan QR codes from your gallery."
+              : "Allow photo library access to pick a QR code image."
+          );
+          return;
+        }
+      }
+
+      const pickerResult = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 1,
+      });
+
+      if (pickerResult.canceled || !pickerResult.assets?.[0]?.uri) {
+        return;
+      }
+
+      const imageUri = pickerResult.assets[0].uri;
+
+      const results =
+        Platform.OS === "web"
+          ? await scanImageOnWeb(imageUri)
+          : await Camera.scanFromURLAsync(imageUri, ["qr"]);
+
+      const qrData = results?.find((item) => item?.data)?.data;
+
+      if (!qrData) {
+        showGalleryAlert(
+          "warning",
+          "No QR Code Found",
+          "Could not detect a QR code in the selected image. Please try a clearer image."
+        );
+        return;
+      }
+
+      handleBarcodeScanned({ data: qrData });
+   } catch (error) {
+      console.error("[SECURA QR] Gallery scan error:", error);
+      if (error?.message === "WEB_UNSUPPORTED") {
+        showGalleryAlert(
+          "info",
+          "Mobile Device Required",
+          "Scanning QR codes from gallery images is not supported in this browser. Please test using Expo Go on your phone."
+        );
+      } else {
+        showGalleryAlert(
+          "error",
+          "Unable to Scan Image",
+          "Something went wrong while reading the selected image. Please try another photo."
+        );
+      }
+    } finally {
+      setIsPickingImage(false);
+    }
+  };
+
   useEffect(() => {
     scanAnimation.setValue(0);
 
@@ -215,7 +324,7 @@ export default function QRScannerScreen({ onBack, onScanComplete }) {
         <View style={styles.centerContent}>
           <ActivityIndicator size="large" color={PRIMARY_COLOR} />
         </View>
-      ) : !permission.granted ? (
+      ) : !permission.granted && !scanned ? (
         /* Camera permission */
 
         <View style={styles.centerContent}>
@@ -228,8 +337,27 @@ export default function QRScannerScreen({ onBack, onScanComplete }) {
           <TouchableOpacity style={styles.primaryButton} onPress={handlePermission}>
             <Text style={styles.buttonText}>{permission.canAskAgain === false ? "Open Settings" : "Allow Camera"}</Text>
           </TouchableOpacity>
+          
+          <TouchableOpacity
+            style={[styles.galleryButton, isPickingImage && { opacity: 0.7 }]}
+            onPress={handlePickFromGallery}
+            disabled={isPickingImage}
+            accessibilityRole="button"
+            accessibilityLabel="Choose QR code from gallery"
+          >
+            <View style={styles.buttonContent}>
+              {isPickingImage ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Ionicons name="images-outline" size={18} color="#FFFFFF" />
+              )}
+              <Text style={styles.galleryButtonText}>
+                {isPickingImage ? "Reading QR..." : "Choose from Gallery"}
+              </Text>
+            </View>
+          </TouchableOpacity>
         </View>
-      ) : cameraError ? (
+      ) : cameraError && !scanned ? (
         /* Camera error */
 
         <View style={styles.centerContent}>
@@ -247,6 +375,25 @@ export default function QRScannerScreen({ onBack, onScanComplete }) {
             }}
           >
             <Text style={styles.buttonText}>Try Again</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.galleryButton, isPickingImage && { opacity: 0.7 }]}
+            onPress={handlePickFromGallery}
+            disabled={isPickingImage}
+            accessibilityRole="button"
+            accessibilityLabel="Choose QR code from gallery"
+          >
+            <View style={styles.buttonContent}>
+              {isPickingImage ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Ionicons name="images-outline" size={18} color="#FFFFFF" />
+              )}
+              <Text style={styles.galleryButtonText}>
+                {isPickingImage ? "Reading QR..." : "Choose from Gallery"}
+              </Text>
+            </View>
           </TouchableOpacity>
         </View>
       ) : scanned ? (
@@ -380,6 +527,25 @@ export default function QRScannerScreen({ onBack, onScanComplete }) {
           <Text style={styles.instructionTitle}>Align the QR code inside the frame</Text>
 
           <Text style={styles.instructionText}>Scan a QR code to check its link for potential security threats.</Text>
+
+          <TouchableOpacity
+            style={[styles.galleryIconButton, isPickingImage && { opacity: 0.7 }]}
+            onPress={handlePickFromGallery}
+            disabled={isPickingImage}
+            accessibilityRole="button"
+            accessibilityLabel="Choose QR code from gallery"
+          >
+            <View style={styles.galleryIconCircle}>
+              {isPickingImage ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <Ionicons name="images-outline" size={22} color="#FFFFFF" />
+              )}
+            </View>
+            <Text style={styles.galleryIconLabel}>
+              {isPickingImage ? "Reading..." : "Gallery"}
+            </Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -630,5 +796,47 @@ const styles = StyleSheet.create({
     color: "#FBBF24",
     fontSize: 13,
     lineHeight: 20,
+  },
+
+ galleryButton: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#1E293B",
+    borderWidth: 1,
+    borderColor: "#3B4A63",
+    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 22,
+  },
+
+  galleryButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  galleryIconButton: {
+    alignItems: "center",
+    marginTop: 22,
+    gap: 8,
+  },
+
+  galleryIconCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "#293344",
+    borderWidth: 1,
+    borderColor: "#3B4A63",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  galleryIconLabel: {
+    color: "#9DAFC8",
+    fontSize: 12,
+    fontWeight: "600",
   },
 });
